@@ -10,8 +10,10 @@
     <meta name="apple-mobile-web-app-title" content="Resgate 24h">
     <title>Resgate 24 Horas - Socorro Rápido</title>
 
-    <!-- Manifest dinâmico seguro para instalação web sem depender de arquivo externo faltando -->
-    <link id="dynamic-manifest" rel="manifest" href="data:application/manifest+json,%7B%22name%22%3A%22Resgate%2024%20Horas%22%2C%22short_name%22%3A%22Resgate%2024h%22%2C%22start_url%22%3A%22.%2F%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%23111827%22%2C%22theme_color%22%3A%22%23ff9800%22%7D">
+    <link rel="manifest" href="./manifest.json">
+    <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
+    <link rel="icon" type="image/png" sizes="512x512" href="./icon-512.png">
+    <link rel="apple-touch-icon" sizes="192x192" href="./icon-192.png">
 
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
@@ -73,10 +75,6 @@
         .btn-google { background: rgba(66, 133, 244, 0.45) !important; border-color: rgba(255,255,255,0.7) !important; color: white !important; }
         .btn-google i { color: white !important; }
         .btn-google h3, .btn-google p { color: white !important; text-shadow: 0 1px 3px rgba(0,0,0,0.7); }
-
-        .btn-install-web { background: rgba(22, 163, 74, 0.55) !important; border-color: rgba(255,255,255,0.75) !important; color: white !important; }
-        .btn-install-web i { color: white !important; }
-        .btn-install-web h3, .btn-install-web p { color: white !important; text-shadow: 0 1px 3px rgba(0,0,0,0.7); }
 
         .btn-back { background: rgba(255,255,255,0.35); backdrop-filter: blur(8px); border: 1px solid rgba(255,255,255,0.75); color: #fff; font-size: 12px; font-weight: bold; cursor: pointer; margin-bottom: 10px; padding: 8px 16px; border-radius: 50px; display: inline-flex; align-items: center; gap: 6px; box-shadow: 0 4px 12px rgba(0,0,0,0.25); text-shadow: 0 1px 2px rgba(0,0,0,0.7); align-self: flex-start; }
 
@@ -220,14 +218,6 @@
                         <div>
                             <h3>Entrar como Guincho (Google)</h3>
                             <p>Envie foto do guincho e documento antes de entrar.</p>
-                        </div>
-                    </button>
-
-                    <button id="btn-install-app-card" class="role-card-btn btn-install-web" onclick="triggerWebAppInstall()">
-                        <i class="fa-solid fa-download"></i>
-                        <div>
-                            <h3 id="install-app-title">Instalar App no Dispositivo</h3>
-                            <p id="install-app-desc">Adicionar à tela inicial ou baixar cópia do index.html.</p>
                         </div>
                     </button>
                 </div>
@@ -943,59 +933,6 @@
         firebase.initializeApp(firebaseConfig);
         const rtdb = firebase.database();
 
-        var deferredInstallPrompt = null;
-
-        window.addEventListener('beforeinstallprompt', function(e) {
-            e.preventDefault();
-            deferredInstallPrompt = e;
-            var titleEl = document.getElementById('install-app-title');
-            var descEl = document.getElementById('install-app-desc');
-            if (titleEl) titleEl.innerText = 'Instalar Resgate 24h na Tela Inicial';
-            if (descEl) descEl.innerText = 'Toque aqui para instalar o aplicativo direto no aparelho.';
-        });
-
-        function triggerWebAppInstall() {
-            if (deferredInstallPrompt) {
-                deferredInstallPrompt.prompt();
-                deferredInstallPrompt.userChoice.then(function() {
-                    deferredInstallPrompt = null;
-                });
-                return;
-            }
-
-            var isIos = /iphone|ipad|ipod/i.test(navigator.userAgent);
-            if (isIos) {
-                alert("📲 No iPhone/Safari: toque no ícone de Compartilhar (quadrado com seta para cima) e depois em 'Adicionar à Tela de Início'.");
-                return;
-            }
-
-            try {
-                var htmlContent = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
-                var blob = new Blob([htmlContent], { type: 'text/html;charset=utf-8' });
-                var url = URL.createObjectURL(blob);
-                var a = document.createElement('a');
-                a.href = url;
-                a.download = 'index.html';
-                document.body.appendChild(a);
-                a.click();
-                document.body.removeChild(a);
-                setTimeout(function() { URL.revokeObjectURL(url); }, 1500);
-                alert("⬇️ Arquivo index.html baixado! Para instalar como app via web em HTTPS, use também o menu do navegador > 'Adicionar à tela inicial' / 'Instalar aplicativo'.");
-            } catch (err) {
-                alert("📲 Para instalar via web, abra o menu do navegador (⋮) e toque em 'Adicionar à tela inicial' ou 'Instalar aplicativo'.");
-            }
-        }
-
-        function safeRegisterServiceWorker() {
-            if (!('serviceWorker' in navigator)) return;
-            if (location.protocol !== 'https:' && location.hostname !== 'localhost' && location.hostname !== '127.0.0.1') return;
-            fetch('./sw.js', { method: 'HEAD' }).then(function(res) {
-                if (res && res.ok) {
-                    navigator.serviceWorker.register('./sw.js').catch(function() {});
-                }
-            }).catch(function() {});
-        }
-
         var currentRole = 'welcome';
         var currentUser = null;
         var currentMechanic = null;
@@ -1565,7 +1502,6 @@
         }
 
         window.onload = function() {
-            safeRegisterServiceWorker();
             syncNotificationPermissionUI();
             updateMechanicRadiusThermometer(document.getElementById('mech-radius-slider').value || 15);
 
