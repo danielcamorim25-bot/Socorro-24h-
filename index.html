@@ -2,41 +2,45 @@
 <html lang="pt-BR">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#ff9800">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Resgate 24h">
     <title>Resgate 24 Horas - Socorro Rápido</title>
-    <link rel="manifest" href="./manifest.json">
-    <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
-    <link rel="icon" type="image/png" sizes="512x512" href="./icon-512.png">
-    <link rel="apple-touch-icon" sizes="192x192" href="./icon-192.png">
-    <link rel="apple-touch-icon" sizes="512x512" href="./icon-512.png">
+
+    <!-- Manifest dinâmico seguro para instalação web sem depender de arquivo externo faltando -->
+    <link id="dynamic-manifest" rel="manifest" href="data:application/manifest+json,%7B%22name%22%3A%22Resgate%2024%20Horas%22%2C%22short_name%22%3A%22Resgate%2024h%22%2C%22start_url%22%3A%22.%2F%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%23111827%22%2C%22theme_color%22%3A%22%23ff9800%22%7D">
+
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
     <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
-    
+
     <style>
         * { box-sizing: border-box; margin: 0; padding: 0; font-family: Arial, sans-serif; }
-        body { 
+        body {
             background: linear-gradient(rgba(0,0,0,0.38), rgba(0,0,0,0.38)), url('https://images.unsplash.com/photo-1530046339160-ce3e530c7d2f?auto=format&fit=crop&w=1200&q=80') no-repeat center center fixed;
             background-size: cover;
-            color: #fff; 
-            display: flex; 
-            justify-content: center; 
+            color: #fff;
+            display: flex;
+            justify-content: center;
             min-height: 100vh;
         }
-        .app-container { 
-            width: 100%; 
-            max-width: 480px; 
-            background-color: transparent; 
-            min-height: 100vh; 
-            display: flex; 
-            flex-direction: column; 
-            position: relative; 
+        .app-container {
+            width: 100%;
+            max-width: 480px;
+            background-color: transparent;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            position: relative;
         }
-        
+
         header { background: rgba(255, 152, 0, 0.72); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); color: #fff; padding: 15px 20px; text-align: center; position: relative; box-shadow: 0 4px 15px rgba(0,0,0,0.4); border-bottom: 1px solid rgba(255,255,255,0.35); border-bottom-left-radius: 22px; border-bottom-right-radius: 22px; }
         .header-brand-row { display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
-        .header-brand-icon { width: 28px; height: 28px; border-radius: 8px; object-fit: cover; border: 1px solid rgba(255,255,255,0.75); box-shadow: 0 2px 6px rgba(0,0,0,0.35); }
+        .header-brand-icon { width: 28px; height: 28px; border-radius: 8px; background: rgba(0,0,0,0.28); border: 1px solid rgba(255,255,255,0.75); box-shadow: 0 2px 6px rgba(0,0,0,0.35); display: inline-flex; align-items: center; justify-content: center; font-size: 14px; }
         header h1 { font-size: 22px; margin-bottom: 3px; text-shadow: 0 1px 3px rgba(0,0,0,0.8); }
         header p { font-size: 12px; opacity: 0.95; text-shadow: 0 1px 2px rgba(0,0,0,0.8); }
 
@@ -49,7 +53,7 @@
         .card { background: rgba(255, 255, 255, 0.68); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border-radius: 20px; padding: 16px; box-shadow: 0 8px 30px rgba(0,0,0,0.35); margin-bottom: 15px; border: 1px solid rgba(255,255,255,0.55); position: relative; color: #111; }
         .card h2 { font-size: 16px; color: #c2410c; margin-bottom: 8px; display: flex; align-items: center; justify-content: space-between; text-shadow: 0 1px 1px rgba(255,255,255,0.8); }
         .card-mech h2 { color: #1e3a8a; }
-        
+
         label { display: block; font-size: 12px; margin-top: 10px; margin-bottom: 4px; color: #111; font-weight: bold; text-shadow: 0 1px 1px rgba(255,255,255,0.8); }
         input[type="text"], input[type="tel"], input[type="password"], input[type="number"], select, textarea { width: 100%; padding: 10px 14px; border: 1px solid rgba(255,255,255,0.85); border-radius: 16px; font-size: 13px; background-color: rgba(255, 255, 255, 0.78); color: #111; backdrop-filter: blur(6px); }
         textarea { resize: vertical; height: 60px; }
@@ -59,7 +63,7 @@
         .welcome-container { flex: 1; display: flex; flex-direction: column; justify-content: center; align-items: center; padding: 20px; text-align: center; }
         .welcome-title { font-size: 24px; color: #fff; margin-bottom: 8px; font-weight: bold; text-shadow: 0 2px 8px rgba(0,0,0,0.9); }
         .welcome-subtitle { font-size: 14px; color: #f3f4f6; margin-bottom: 20px; font-weight: bold; text-shadow: 0 1px 6px rgba(0,0,0,0.9); }
-        
+
         .role-card-btn { width: 100%; background: rgba(255, 255, 255, 0.25); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); border: 2px solid rgba(255, 255, 255, 0.65); border-radius: 50px; padding: 14px 22px; margin-bottom: 14px; cursor: pointer; display: flex; align-items: center; gap: 15px; text-align: left; transition: 0.25s; box-shadow: 0 8px 25px rgba(0,0,0,0.35); }
         .role-card-btn:active { transform: scale(0.97); }
         .role-card-btn i { font-size: 26px; min-width: 36px; text-align: center; }
@@ -69,6 +73,10 @@
         .btn-google { background: rgba(66, 133, 244, 0.45) !important; border-color: rgba(255,255,255,0.7) !important; color: white !important; }
         .btn-google i { color: white !important; }
         .btn-google h3, .btn-google p { color: white !important; text-shadow: 0 1px 3px rgba(0,0,0,0.7); }
+
+        .btn-install-web { background: rgba(22, 163, 74, 0.55) !important; border-color: rgba(255,255,255,0.75) !important; color: white !important; }
+        .btn-install-web i { color: white !important; }
+        .btn-install-web h3, .btn-install-web p { color: white !important; text-shadow: 0 1px 3px rgba(0,0,0,0.7); }
 
         .btn-back { background: rgba(255,255,255,0.35); backdrop-filter: blur(8px); border: 1px solid rgba(255,255,255,0.75); color: #fff; font-size: 12px; font-weight: bold; cursor: pointer; margin-bottom: 10px; padding: 8px 16px; border-radius: 50px; display: inline-flex; align-items: center; gap: 6px; box-shadow: 0 4px 12px rgba(0,0,0,0.25); text-shadow: 0 1px 2px rgba(0,0,0,0.7); align-self: flex-start; }
 
@@ -112,7 +120,6 @@
         .photo-trust-alert { background: rgba(254, 243, 199, 0.94); border: 1px solid #f59e0b; border-left: 5px solid #d97706; border-radius: 14px; padding: 10px 12px; font-size: 12px; color: #78350f; line-height: 1.45; margin-top: 8px; }
         .withdraw-history-item { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 8px 10px; font-size: 11px; color: #111; margin-top: 6px; display: flex; justify-content: space-between; align-items: center; }
 
-        /* TERMÔMETRO DE DISTÂNCIA E ALERTA DE NOTIFICAÇÃO DO MECÂNICO */
         .notif-alert-banner { background: rgba(30, 58, 138, 0.9); backdrop-filter: blur(10px); border: 1px solid rgba(255,255,255,0.65); color: #fff; border-radius: 18px; padding: 11px 14px; margin-bottom: 12px; display: flex; align-items: center; justify-content: space-between; gap: 10px; box-shadow: 0 4px 14px rgba(0,0,0,0.3); font-size: 12px; }
         .btn-notif-pill { background: #22c55e; color: #fff; border: none; border-radius: 50px; padding: 6px 12px; font-size: 11px; font-weight: bold; cursor: pointer; white-space: nowrap; }
         .btn-notif-pill.enabled { background: rgba(255,255,255,0.22); border: 1px solid rgba(255,255,255,0.6); }
@@ -127,10 +134,10 @@
 
         .btn-sos { width: 100%; background: linear-gradient(135deg, rgba(220, 38, 38, 0.72), rgba(185, 28, 28, 0.72)); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); color: white; border: 2px solid rgba(255,255,255,0.65); padding: 16px; border-radius: 50px; font-size: 16px; font-weight: bold; cursor: pointer; margin-top: 15px; display: flex; align-items: center; justify-content: center; gap: 10px; box-shadow: 0 6px 20px rgba(220, 38, 38, 0.45); text-transform: uppercase; text-shadow: 0 1px 3px rgba(0,0,0,0.6); transition: 0.2s; }
         .btn-sos:active { transform: scale(0.97); }
-        
+
         .btn-primary { width: 100%; background-color: rgba(249, 115, 22, 0.68); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); color: white; border: 1px solid rgba(255,255,255,0.65); padding: 12px 18px; border-radius: 50px; font-size: 14px; font-weight: bold; cursor: pointer; margin-top: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.25); text-shadow: 0 1px 2px rgba(0,0,0,0.5); transition: 0.2s; }
         .btn-primary:active { transform: scale(0.97); }
-        
+
         .status-toggle { display: flex; align-items: center; justify-content: space-between; background: rgba(255,255,255,0.68); backdrop-filter: blur(10px); padding: 10px 14px; border-radius: 50px; margin-bottom: 12px; border: 1px solid rgba(255,255,255,0.65); color: #111; }
         .status-btn { background: rgba(100, 116, 139, 0.8); color: white; border: 1px solid rgba(255,255,255,0.6); padding: 8px 18px; border-radius: 50px; font-weight: bold; font-size: 12px; cursor: pointer; backdrop-filter: blur(6px); }
         .status-btn.online { background: rgba(22, 163, 74, 0.85); }
@@ -175,8 +182,8 @@
         <header>
             <button class="admin-corner-btn" onclick="openAdminLoginModal()" title="Painel Admin"><i class="fa-solid fa-lock"></i></button>
             <div class="header-brand-row">
-                <img src="./icon-192.png" alt="Ícone Resgate 24 Horas" class="header-brand-icon">
-                <h1><i class="fa-solid fa-truck-fast"></i> Resgate 24 Horas</h1>
+                <span class="header-brand-icon"><i class="fa-solid fa-truck-fast"></i></span>
+                <h1>Resgate 24 Horas</h1>
             </div>
             <p>Socorro Mecânico na Rodovia e Cidade</p>
             <button id="logout-btn" class="btn-logout-top" onclick="logoutCurrentRole()">
@@ -185,7 +192,7 @@
         </header>
 
         <main style="padding: 0; display: flex; flex-direction: column; flex: 1;">
-            
+
             <!-- TELA INICIAL -->
             <div id="screen-welcome" class="screen active">
                 <div class="welcome-container">
@@ -215,10 +222,18 @@
                             <p>Envie foto do guincho e documento antes de entrar.</p>
                         </div>
                     </button>
+
+                    <button id="btn-install-app-card" class="role-card-btn btn-install-web" onclick="triggerWebAppInstall()">
+                        <i class="fa-solid fa-download"></i>
+                        <div>
+                            <h3 id="install-app-title">Instalar App no Dispositivo</h3>
+                            <p id="install-app-desc">Adicionar à tela inicial ou baixar cópia do index.html.</p>
+                        </div>
+                    </button>
                 </div>
             </div>
 
-            <!-- MODAL PRÉ-ENTRADA DO GUINCHO (FOTO DO GUINCHO + DOCUMENTO DO GUINCHO) -->
+            <!-- MODAL PRÉ-ENTRADA DO GUINCHO -->
             <div id="modal-winch-precheck" class="modal-overlay">
                 <div class="modal-content">
                     <div class="modal-title" style="color:#1e3a8a;"><i class="fa-solid fa-truck-ramp-box"></i> Verificação do Guincho</div>
@@ -263,8 +278,7 @@
             <!-- DASHBOARD ADMIN -->
             <div id="role-admin-dashboard" class="screen" style="padding: 15px;">
                 <button class="btn-back" onclick="goToWelcome()"><i class="fa-solid fa-arrow-left"></i> Sair do Painel Admin</button>
-                
-                <!-- FATURAMENTO CENTRAL CLICÁVEL PARA ABRIR GRÁFICO DE MESES E SEMANAS -->
+
                 <div class="wallet-card" onclick="openRevenueChartModal()" style="background: linear-gradient(135deg, rgba(220, 38, 38, 0.88), rgba(153, 27, 27, 0.92)); cursor: pointer;" title="Toque para ver gráficos por mês e semana">
                     <div style="display: flex; justify-content: space-between; align-items: center;">
                         <span style="font-size: 12px; opacity: 0.95;"><i class="fa-solid fa-chart-line"></i> Faturamento Central (Plataforma)</span>
@@ -274,7 +288,6 @@
                     <p style="font-size: 11px; opacity: 0.9;">Toque aqui para abrir o gráfico de faturamento por meses e semanas • CNPJ 70.004.251/0001-20</p>
                 </div>
 
-                <!-- SOLICITAÇÕES DE RESGATE / SAQUE PARA O ADMINISTRADOR PAGAR VIA PIX -->
                 <div class="card">
                     <h2><span><i class="fa-solid fa-money-bill-transfer"></i> Solicitações de Resgate (Pix)</span></h2>
                     <p style="font-size: 11px; color: #333; margin-bottom: 8px;">Veja quem pediu o resgate, o valor e copie a chave Pix para transferir facilmente.</p>
@@ -287,14 +300,13 @@
                     <h2><i class="fa-solid fa-users-gear"></i> Monitoramento em Tempo Real</h2>
                     <div style="font-size: 13px; color: #111; line-height: 1.6;">
                         <p onclick="openLoggedUsersModal()" style="cursor: pointer; padding: 4px;" title="Ver lista">
-                            👥 <b>Contas Conectadas e Usuários:</b> <span id="admin-logins-count" style="color:#dc2626; font-weight:bold;">0</span> 
+                            👥 <b>Contas Conectadas e Usuários:</b> <span id="admin-logins-count" style="color:#dc2626; font-weight:bold;">0</span>
                             <span style="font-size:11px; color:#0288d1; float:right;">(Gerenciar Logs <i class="fa-solid fa-chevron-right"></i>)</span>
                         </p>
                         <p>🟢 <b>Profissionais Online Agora:</b> <span id="admin-online-count" style="color:#16a34a; font-weight:bold;">0</span></p>
                     </div>
                 </div>
 
-                <!-- PROFISSIONAIS CONECTADOS (CLICÁVEIS PARA VER DADOS COMPLETOS) -->
                 <div class="card">
                     <h2><span><i class="fa-solid fa-user-check"></i> Profissionais Conectados</span></h2>
                     <p style="font-size: 11px; color: #333; margin-bottom: 6px;">Toque em qualquer profissional conectado para ver todos os dados dele.</p>
@@ -303,7 +315,6 @@
                     </div>
                 </div>
 
-                <!-- SEÇÃO: OFICINAS JÁ CADASTRADAS (VER, EDITAR E CRAVAR GPS NA HORA) -->
                 <div class="card">
                     <h2><span><i class="fa-solid fa-warehouse"></i> Oficinas Cadastradas</span></h2>
                     <p style="font-size: 11px; color: #333; margin-bottom: 8px;">Edite dados, corrija coordenadas ou clique em <b>Cravar GPS</b> quando estiver em frente à oficina.</p>
@@ -331,7 +342,7 @@
                         <input type="text" id="adm-shop-hours" placeholder="Seg a Sáb: 08:00 às 18:00" required>
                         <label>Link Foto da Fachada / Moto / Guincho (URL):</label>
                         <input type="text" id="adm-shop-img" placeholder="https://images.unsplash.com/..." required>
-                        
+
                         <div style="display:flex; gap:8px; margin-top:8px;">
                             <div style="flex:1;">
                                 <label>Latitude:</label>
@@ -349,7 +360,7 @@
                 </div>
             </div>
 
-            <!-- MODAL GRÁFICO DE FATURAMENTO (MESES E SEMANAS) -->
+            <!-- MODAL GRÁFICO DE FATURAMENTO -->
             <div id="modal-revenue-chart" class="modal-overlay">
                 <div class="modal-content">
                     <div class="modal-title" style="color:#b91c1c;"><i class="fa-solid fa-chart-column"></i> Faturamento da Plataforma</div>
@@ -367,7 +378,7 @@
                 </div>
             </div>
 
-            <!-- MODAL DETALHES DO PROFISSIONAL CONECTADO (ADMIN) -->
+            <!-- MODAL DETALHES DO PROFISSIONAL CONECTADO -->
             <div id="modal-connected-pro-detail" class="modal-overlay">
                 <div class="modal-content">
                     <div class="modal-title" style="color:#1e3a8a;"><i class="fa-solid fa-id-badge"></i> Dados do Profissional</div>
@@ -383,7 +394,7 @@
                 </div>
             </div>
 
-            <!-- MODAL EDITAR OFICINA CADASTRADA (ADMIN) -->
+            <!-- MODAL EDITAR OFICINA CADASTRADA -->
             <div id="modal-edit-shop" class="modal-overlay">
                 <div class="modal-content">
                     <div class="modal-title"><i class="fa-solid fa-pen-to-square"></i> Editar Oficina Cadastrada</div>
@@ -429,13 +440,13 @@
                 <button class="btn-back" onclick="goToWelcome()"><i class="fa-solid fa-arrow-left"></i> Voltar ao Início</button>
 
                 <div id="client-main-content">
-                    
+
                     <div class="card" id="client-profile-card" style="background: rgba(238, 247, 254, 0.78);">
                         <h2>
                             <span><i class="fa-solid fa-user-pen"></i> Meus Dados & Selfie (Cliente)</span>
                             <button type="button" id="toggle-client-profile-btn" onclick="toggleClientProfileEdit()" style="background: rgba(2, 136, 209, 0.75); backdrop-filter: blur(6px); border: 1px solid rgba(255,255,255,0.7); color:#fff; padding:5px 12px; border-radius:50px; font-size:11px; cursor:pointer; display:none;"><i class="fa-solid fa-pen"></i> Editar Dados</button>
                         </h2>
-                        
+
                         <div id="client-profile-form-body">
                             <label>Seu Nome (Google Auth):</label>
                             <input type="text" id="client-profile-name" placeholder="Digite seu nome..." oninput="checkSavedClientProfiles(this.value)">
@@ -443,7 +454,7 @@
 
                             <label>Seu WhatsApp / Telefone:</label>
                             <input type="tel" id="client-profile-phone" placeholder="Ex: 11999998888" oninput="checkSavedClientProfiles(this.value)">
-                            
+
                             <label>Sua Foto / Selfie (Arquivos ou Câmera):</label>
                             <div style="display: flex; gap: 8px; align-items: center; margin-top: 4px;">
                                 <button type="button" class="btn-primary" style="margin-top:0; background: rgba(2, 136, 209, 0.72); flex:1;" onclick="document.getElementById('client-selfie-file').click()"><i class="fa-solid fa-folder-open"></i> Escolher dos Arquivos / Câmera</button>
@@ -485,7 +496,7 @@
                             <span><i class="fa-solid fa-map-location-dot"></i> Oficinas & Prestadores Próximos</span>
                         </h2>
                         <button class="refresh-map-btn" onclick="refreshClientMapAndShops()" title="Atualizar Mapa"><i class="fa-solid fa-rotate-right"></i></button>
-                        
+
                         <div id="nearest-provider-banner" class="nearest-banner">
                             <span><i class="fa-solid fa-location-crosshairs"></i> <b>Mais próximo:</b> Calculando via GPS...</span>
                             <span id="nearest-km-badge" style="background:rgba(255,255,255,0.25); padding:3px 10px; border-radius:50px; font-weight:bold;">-- km</span>
@@ -500,7 +511,7 @@
 
                     <div id="client-active-code-card" class="card" style="display: none; background: rgba(227, 242, 253, 0.85); border-color: #90caf9;">
                         <h2 style="color: #0288d1;"><i class="fa-solid fa-key"></i> Atendimento Confirmado & PIN</h2>
-                        
+
                         <div style="background: rgba(254, 243, 199, 0.92); border: 1px dashed #f59e0b; padding: 10px; border-radius: 14px; font-size: 12px; margin-top: 5px; margin-bottom: 10px; color: #111;">
                             <b>Prestador:</b> <span id="display-accepted-mech">--</span><br>
                             <b>Distância Calculada:</b> <span id="display-accepted-km">-- km</span><br>
@@ -591,10 +602,9 @@
             <!-- TELA MECÂNICO / GUINCHO -->
             <div id="role-mechanic" class="screen" style="padding: 15px;">
                 <button class="btn-back" onclick="goToWelcome()"><i class="fa-solid fa-arrow-left"></i> Voltar ao Início</button>
-                
+
                 <div id="mech-main-content">
 
-                    <!-- ALERTA DE NOTIFICAÇÃO EM OUTRO APP / TELA DESLIGADA -->
                     <div id="mech-notif-banner" class="notif-alert-banner">
                         <div>
                             <b id="mech-notif-status-title"><i class="fa-solid fa-bell"></i> Alertas em Segundo Plano</b>
@@ -602,8 +612,7 @@
                         </div>
                         <button type="button" id="btn-enable-mech-notif" class="btn-notif-pill" onclick="requestMechanicNotificationPermission()">Ativar Alerta</button>
                     </div>
-                    
-                    <!-- CARTEIRA DIGITAL COM FLUXO DE SAQUE / RESGATE -->
+
                     <div class="wallet-card wallet-card-mech" onclick="toggleWithdrawPanel()">
                         <div style="display: flex; justify-content: space-between; align-items: center;">
                             <span style="font-size: 12px; opacity: 0.95;"><i class="fa-solid fa-wallet"></i> Minha Carteira (Saldo Líquido)</span>
@@ -644,7 +653,6 @@
                         <button id="toggle-status-btn" class="status-btn" onclick="toggleStatus()">Ficar Online</button>
                     </div>
 
-                    <!-- BORRACHARIAS PRÓXIMAS (ATÉ 35 KM) COM TERMÔMETRO DE DISTÂNCIA -->
                     <div class="card card-mech" style="padding: 12px;">
                         <h2>
                             <span><i class="fa-solid fa-temperature-half"></i> Borracharias Próximas (até 35 km)</span>
@@ -677,11 +685,10 @@
                             <button type="button" id="toggle-profile-view-btn" onclick="toggleMechProfileEdit()" style="background: rgba(2, 136, 209, 0.78); backdrop-filter: blur(6px); border: 1px solid rgba(255,255,255,0.7); color:#fff; padding:5px 12px; border-radius:50px; font-size:11px; cursor:pointer; display:none;"><i class="fa-solid fa-pen"></i> Editar Dados</button>
                         </h2>
 
-                        <!-- AVISO QUE DESAPARECE APÓS CONFIRMAR DADOS + FOTO NÍTIDA -->
                         <div id="mech-photo-trust-alert" class="photo-trust-alert">
                             📸 <b>Atenção Profissionais (Mecânicos, Motos e Guinchos):</b> É obrigatório enviar uma foto <b>bonita e bem iluminada</b> da sua <b>oficina, moto ou guincho</b> para que o cliente reconheça quem está indo atender e sinta <b>segurança total</b> no socorro. Após confirmar os dados e a foto, este aviso sai da tela.
                         </div>
-                        
+
                         <div id="mech-profile-form-body">
                             <label>Nome do Responsável / Oficina (Google Auth):</label>
                             <input type="text" id="edit-mech-name" placeholder="Ex: Oficina Mecânica 24h">
@@ -742,7 +749,6 @@
                         <div id="orders-container" style="margin-top: 8px;"></div>
                     </div>
 
-                    <!-- PARTE DE BAIXO: CHAMADOS JÁ REALIZADOS E VALORES JÁ PAGOS -->
                     <div class="card card-mech">
                         <h2><span><i class="fa-solid fa-circle-check"></i> Chamados Realizados & Valores Pagos</span></h2>
                         <p style="font-size: 11px; color: #333; margin-bottom: 8px;">Histórico salvo dos serviços concluídos e valores creditados/pagos.</p>
@@ -759,7 +765,7 @@
             <div class="modal-content">
                 <div class="modal-title"><i class="fa-solid fa-circle-check"></i> Confirmar Chamado</div>
                 <p style="font-size: 12px; color: #333; text-align: center; margin-bottom: 10px;">O valor exato será calculado automaticamente com base na distância do prestador que aceitar o chamado.</p>
-                
+
                 <div class="mech-profile-box">
                     <p><b>Prestador Mais Próximo Detectado:</b> <span id="modal-nearest-name">Calculando...</span></p>
                     <p><b>Distância Automática via GPS:</b> <span id="modal-km-text">-- km</span></p>
@@ -781,7 +787,7 @@
                     <img id="shop-modal-img" src="" alt="Fachada" style="width: 100%; height: 160px; object-fit: cover; border-radius: 14px; border: 1px solid #ddd;">
                 </div>
                 <div class="mech-profile-box" id="shop-modal-info" style="line-height: 1.6;"></div>
-                
+
                 <div style="margin-top: 10px;">
                     <h4 style="font-size: 13px; color: #0288d1; margin-bottom: 5px;"><i class="fa-solid fa-star"></i> Avaliações dos Clientes</h4>
                     <div id="shop-modal-reviews-list" style="max-height: 100px; overflow-y: auto; background: rgba(255,255,255,0.9); padding: 8px; border: 1px solid #ddd; border-radius: 12px; font-size: 11px; color:#111;">
@@ -796,14 +802,14 @@
             </div>
         </div>
 
-        <!-- MODAL DETALHES DE CONTA CONECTADA (ADMIN) -->
+        <!-- MODAL DETALHES DE CONTA CONECTADA -->
         <div id="modal-account-detail" class="modal-overlay">
             <div class="modal-content">
                 <div class="modal-title"><i class="fa-solid fa-user-gear"></i> Detalhes & Gestão de Conta</div>
                 <div style="text-align: center; margin-bottom: 10px;">
                     <img id="admin-acc-img" src="" alt="Foto Perfil" style="width: 80px; height: 80px; object-fit: cover; border-radius: 50%; border: 2px solid #0288d1; display: inline-block;">
                 </div>
-                
+
                 <div class="mech-profile-box">
                     <label>Nome do Usuário / Oficina:</label>
                     <input type="text" id="adm-edit-acc-name">
@@ -937,6 +943,59 @@
         firebase.initializeApp(firebaseConfig);
         const rtdb = firebase.database();
 
+        var deferredInstallPrompt = null;
+
+        window.addEventListener('beforeinstallprompt', function(e) {
+            e.preventDefault();
+            deferredInstallPrompt = e;
+            var titleEl = document.getElementById('install-app-title');
+            var descEl = document.getElementById('install-app-desc');
+            if (titleEl) titleEl.innerText = 'Instalar Resgate 24h na Tela Inicial';
+            if (descEl) descEl.innerText = 'Toque aqui para instalar o aplicativo direto no aparelho.';
+        });
+
+        function triggerWebAppInstall() {
+            if (deferredInstallPrompt) {
+                deferredInstallPrompt.prompt();
+                deferredInstallPrompt.userChoice.then(function() {
+                    deferredInstallPrompt = null;
+                });
+                return;
+            }
+
+            var isIos = /iphone|ipad|ipod/i.test(navigator.userAgent);
+            if (isIos) {
+                alert("📲 No iPhone/Safari: toque no ícone de Compartilhar (quadrado com seta para cima) e depois em 'Adicionar à Tela de Início'.");
+                return;
+            }
+
+            try {
+                var htmlContent = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+                var blob = new Blob([htmlContent], { type: 'text/html;charset=utf-8' });
+                var url = URL.createObjectURL(blob);
+                var a = document.createElement('a');
+                a.href = url;
+                a.download = 'index.html';
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                setTimeout(function() { URL.revokeObjectURL(url); }, 1500);
+                alert("⬇️ Arquivo index.html baixado! Para instalar como app via web em HTTPS, use também o menu do navegador > 'Adicionar à tela inicial' / 'Instalar aplicativo'.");
+            } catch (err) {
+                alert("📲 Para instalar via web, abra o menu do navegador (⋮) e toque em 'Adicionar à tela inicial' ou 'Instalar aplicativo'.");
+            }
+        }
+
+        function safeRegisterServiceWorker() {
+            if (!('serviceWorker' in navigator)) return;
+            if (location.protocol !== 'https:' && location.hostname !== 'localhost' && location.hostname !== '127.0.0.1') return;
+            fetch('./sw.js', { method: 'HEAD' }).then(function(res) {
+                if (res && res.ok) {
+                    navigator.serviceWorker.register('./sw.js').catch(function() {});
+                }
+            }).catch(function() {});
+        }
+
         var currentRole = 'welcome';
         var currentUser = null;
         var currentMechanic = null;
@@ -1000,7 +1059,6 @@
             return Math.max(0.5, parseFloat(d.toFixed(1)));
         }
 
-        // ==================== NOTIFICAÇÃO PARA MECÂNICO (OUTRO APP / TELA DESLIGADA) ====================
         function syncNotificationPermissionUI() {
             var titleEl = document.getElementById('mech-notif-status-title');
             var descEl = document.getElementById('mech-notif-status-desc');
@@ -1043,7 +1101,6 @@
             if (Notification.permission === 'granted') {
                 new Notification("Resgate 24 Horas", {
                     body: "Alertas de novos chamados ativos para sua conta de mecânico.",
-                    icon: "./icon-192.png",
                     tag: "resgate-24h-teste",
                     renotify: true
                 });
@@ -1054,8 +1111,7 @@
                 syncNotificationPermissionUI();
                 if (perm === 'granted') {
                     new Notification("Resgate 24 Horas", {
-                        body: "Notificações ativadas! Avisaremos quando surgir chamado.",
-                        icon: "./icon-192.png"
+                        body: "Notificações ativadas! Avisaremos quando surgir chamado."
                     });
                 } else {
                     alert("⚠️ Permissão de notificação não concedida. Ative nas permissões do site para receber alertas fora do app.");
@@ -1117,8 +1173,6 @@
             if ('Notification' in window && Notification.permission === 'granted') {
                 var notifOptions = {
                     body: bodyMsg,
-                    icon: "./icon-192.png",
-                    badge: "./icon-192.png",
                     tag: "resgate-chamado-" + (orderData.id || Date.now()),
                     renotify: true,
                     requireInteraction: true
@@ -1137,7 +1191,6 @@
             }
         }
 
-        // ==================== TERMÔMETRO DE BORRACHARIAS PRÓXIMAS (ATÉ 35 KM) ====================
         function updateMechanicRadiusThermometer(val) {
             var km = Math.min(35, Math.max(1, parseInt(val, 10) || 15));
             mechanicMaxRadiusKm = km;
@@ -1512,9 +1565,7 @@
         }
 
         window.onload = function() {
-            if ('serviceWorker' in navigator) {
-                navigator.serviceWorker.register('./sw.js').catch(function() {});
-            }
+            safeRegisterServiceWorker();
             syncNotificationPermissionUI();
             updateMechanicRadiusThermometer(document.getElementById('mech-radius-slider').value || 15);
 
@@ -1563,8 +1614,8 @@
         function saveUserToHistoryRegistry(userObj) {
             if (!userObj || !userObj.name) return;
             var history = JSON.parse(localStorage.getItem('resgate_saved_clients_history') || '[]');
-            var existingIdx = history.findIndex(u => 
-                (u.name && u.name.toLowerCase() === userObj.name.toLowerCase()) || 
+            var existingIdx = history.findIndex(u =>
+                (u.name && u.name.toLowerCase() === userObj.name.toLowerCase()) ||
                 (u.phone && u.phone.replace(/\D/g,'') === userObj.phone.replace(/\D/g,''))
             );
             if (existingIdx >= 0) {
@@ -1583,8 +1634,8 @@
             }
             var history = JSON.parse(localStorage.getItem('resgate_saved_clients_history') || '[]');
             var query = typedValue.toLowerCase().trim();
-            var found = history.find(u => 
-                (u.name && u.name.toLowerCase().includes(query)) || 
+            var found = history.find(u =>
+                (u.name && u.name.toLowerCase().includes(query)) ||
                 (u.phone && u.phone.includes(query))
             );
 
@@ -1615,7 +1666,7 @@
             document.getElementById('saved-client-match-box').innerHTML = '';
             localStorage.setItem('resgate_user', JSON.stringify(currentUser));
             rtdb.ref('resgate_users_registry/client_current').set(currentUser);
-            
+
             document.getElementById('client-profile-form-body').style.display = 'none';
             document.getElementById('toggle-client-profile-btn').style.display = 'inline-block';
             alert("✅ Bem-vindo de volta, " + foundUser.name + "! Seus dados e foto foram restaurados.");
@@ -1637,7 +1688,7 @@
             selectedProblemType = type;
             document.querySelectorAll('#problem-type .option-btn').forEach(b => b.classList.remove('active'));
             element.classList.add('active');
-            
+
             var otherBox = document.getElementById('other-problem-container');
             if (type === 'Outros') {
                 otherBox.style.display = 'block';
@@ -1714,7 +1765,7 @@
                 currentUser.phone = document.getElementById('client-profile-phone').value || "(11) 99999-9999";
                 if(!currentUser.selfie) currentUser.selfie = "https://images.unsplash.com/photo-1534528741775-53994a69daeb";
                 currentUser.type = "Cliente";
-                
+
                 document.getElementById('client-profile-name').value = currentUser.name;
                 localStorage.setItem('resgate_user', JSON.stringify(currentUser));
                 saveUserToHistoryRegistry(currentUser);
@@ -1823,7 +1874,7 @@
             var nameVal = document.getElementById('edit-mech-name').value.trim();
             var phoneVal = document.getElementById('edit-mech-nightphone').value.trim();
             var photoOkChecked = document.getElementById('confirm-photo-quality-check').checked;
-            
+
             if(!nameVal || !phoneVal || !currentMechanic.shopPhoto) {
                 alert("⚠️ Para passar segurança ao cliente, preencha seus dados obrigatórios e envie uma foto bonita e iluminada da oficina, moto ou guincho!");
                 return;
@@ -1871,7 +1922,7 @@
         function checkMechanicVerificationState() {
             var warningBox = document.getElementById('mech-verification-warning');
             var toggleBtn = document.getElementById('toggle-status-btn');
-            
+
             if(!currentMechanic || !currentMechanic.isVerified || !currentMechanic.shopPhoto || !currentMechanic.photoConfirmed) {
                 warningBox.style.display = 'block';
                 toggleBtn.disabled = true;
@@ -1999,7 +2050,7 @@
             rtdb.ref('resgate_mechanics').on('value', (mechSnap) => {
                 rtdb.ref('resgate_users_registry').on('value', (userSnap) => {
                     var accountsList = [];
-                    
+
                     if(mechSnap.exists()) {
                         mechSnap.forEach((child) => {
                             var m = child.val();
@@ -2039,7 +2090,7 @@
                 var onlineCount = 0;
                 var onlineHtml = '';
                 cachedOnlinePros = {};
-                
+
                 snap.forEach((child) => {
                     var m = child.val();
                     if(m.online) {
@@ -2328,7 +2379,7 @@
             var container = document.getElementById('admin-logged-users-list');
             var accounts = window.cachedAccountsList || [];
             var html = '';
-            
+
             if(accounts.length === 0) {
                 container.innerHTML = '<p style="text-align:center; color:#333;">Nenhuma conta conectada.</p>';
             } else {
@@ -2362,7 +2413,7 @@
             if(!selectedAccountToEditKey) return;
             var newName = document.getElementById('adm-edit-acc-name').value.trim();
             var newPhone = document.getElementById('adm-edit-acc-phone').value.trim();
-            
+
             var updateData = { name: newName };
             if(selectedAccountToEditKey.includes('mechanic')) {
                 updateData.nightPhone = newPhone;
@@ -2564,7 +2615,7 @@
             activeSelectedShop = shop;
             document.getElementById('shop-modal-title').innerHTML = `<i class="fa-solid fa-store"></i> ${shop.name || shop.shopName}`;
             document.getElementById('shop-modal-img').src = shop.img || shop.shopPhoto || shop.winchVehiclePhoto || 'https://images.unsplash.com/photo-1580273916550-e323be2ae537';
-            
+
             var infoHtml = `
                 <p><b>Distância até você:</b> ${shop._distanceKm || '--'} km</p>
                 <p><b>Tipo:</b> ${shop.type || shop.specialty || 'Oficina Mecânica'}</p>
@@ -2574,7 +2625,7 @@
                 <p><b>Valores Negociáveis:</b> ${shop.negotiable ? 'Sim 🤝' : 'Tabela Fixa'}</p>
             `;
             document.getElementById('shop-modal-info').innerHTML = infoHtml;
-            
+
             var shopKey = shop.id || 'SHOP';
             rtdb.ref('resgate_reviews').orderByChild('shopId').equalTo(shopKey).once('value', (snap) => {
                 var revHtml = '';
@@ -2722,7 +2773,7 @@
                         } else {
                             document.getElementById('client-online-change-alert').style.display = 'none';
                         }
-                        
+
                         if(o.mechanicLat && o.mechanicLng && mapClient) {
                             var mechPos = [o.mechanicLat, o.mechanicLng];
                             if(!mechLiveMarker) {
@@ -2839,7 +2890,7 @@
             isOnline = !isOnline;
             var btn = document.getElementById('toggle-status-btn');
             var text = document.getElementById('status-text');
-            
+
             if(isOnline) {
                 if ('Notification' in window && Notification.permission === 'default') {
                     Notification.requestPermission().then(syncNotificationPermissionUI);
@@ -2942,7 +2993,7 @@
                                     <img src="${d.clientSelfie || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb'}" style="width:36px; height:36px; border-radius:50%; object-fit:cover;">
                                     <div><b>🚨 ${d.problem} (${realDist} km)</b><br><span style="font-size:12px;">Cliente: ${d.clientName} | Pagamento: <b>${payLabel}</b></span></div>
                                 </div>
-                                ${canAccept ? 
+                                ${canAccept ?
                                     `<button class="btn-primary" style="background: rgba(22, 163, 74, 0.85); margin-top:6px;" onclick="acceptOrder('${d.id}', ${d.lat}, ${d.lng})"><i class="fa-solid fa-check"></i> Aceitar Chamado</button>` :
                                     `<p style="color:#dc2626; font-size:11px; font-weight:bold; margin-top:6px;">🔒 Confirmação pendente: Envie e confirme uma foto bonita e iluminada da oficina, moto ou guincho para aceitar chamados.</p>`
                                 }
@@ -3011,10 +3062,10 @@
                 cashDetailsLine.style.display = 'none';
                 changeInput.value = "0.00";
             }
-            
+
             var pixKeyToUse = (currentMechanic && currentMechanic.pixKey) ? currentMechanic.pixKey : "70004251000120";
             var pixNameToUse = (currentMechanic && currentMechanic.name) ? currentMechanic.name : "RESGATE 24 HORAS LTDA";
-            
+
             currentPixCopyPaste = generateValidPixPayload(pixKeyToUse, pixNameToUse, "SAO PAULO", closingOrderTotal);
             renderPixQrCode(currentPixCopyPaste);
             document.getElementById('qr-valor-label').innerText = "Valor: " + formatBRL(closingOrderTotal);
