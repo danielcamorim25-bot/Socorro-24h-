@@ -23,7 +23,7 @@
     <style>
         * { box-sizing: border-box; margin: 0; padding: 0; font-family: Arial, sans-serif; }
         body {
-            background: linear-gradient(rgba(0,0,0,0.38), rgba(0,0,0,0.38)), url('https://images.unsplash.com/photo-1530046339160-ce3e530c7d2f?auto=format&fit=crop&w=1200&q=80') no-repeat center center fixed;
+            background: linear-gradient(rgba(0,0,0,0.38), rgba(0,0,0,0.38)), url('https://images.unsplash.com/photo-1530046339160-ce3e530c7d2f?auto=format&w=1200&q=80') no-repeat center center fixed;
             background-size: cover;
             color: #fff;
             display: flex;
@@ -177,7 +177,7 @@
         .chart-tab-btn { flex: 1; padding: 8px 12px; border-radius: 50px; border: 1px solid #2563eb; background: #eff6ff; color: #1e3a8a; font-size: 12px; font-weight: bold; cursor: pointer; }
         .chart-tab-btn.active { background: #1d4ed8; color: #fff; }
         #qr-code-container canvas { display: none !important; }
-        #qr-code-container img { display: block !important; width: 176px !important; height: 176px !important; margin: 0 auto !important; background: #ffffff !important; }
+        #qr-code-container img { display: block !important; width: 176px !important; height: 176px !important; margin: 0 auto !important; background: #ffffff !important; padding: 8px !important; border-radius: 10px !important; }
     </style>
 </head>
 <body>
@@ -487,7 +487,7 @@
                         <button type="button" class="btn-primary" style="background: rgba(220, 38, 38, 0.78); margin-top: 5px; padding: 10px;" onclick="cancelClientOrder()"><i class="fa-solid fa-ban"></i> Cancelar Chamado</button>
                     </div>
 
-                    <!-- CHAT DO CLIENTE COM O MECÂNICO / PRESTADOR (DISPONÍVEL ASSIM QUE FAZ O PEDIDO) -->
+                    <!-- CHAT DO CLIENTE COM O MECÂNICO / PRESTADOR -->
                     <div id="client-order-chat-card" class="card" style="display: none; background: rgba(224, 242, 254, 0.88); border-color: #38bdf8;">
                         <h2 style="color: #0369a1;">
                             <span><i class="fa-solid fa-comments"></i> Chat com o Mecânico / Prestador</span>
@@ -509,9 +509,22 @@
 
                     <div class="card" style="padding: 12px;">
                         <h2>
-                            <span><i class="fa-solid fa-map-location-dot"></i> Oficinas & Prestadores Próximos</span>
+                            <span><i class="fa-solid fa-map-location-dot"></i> Oficinas & Prestadores (até 350 km)</span>
                         </h2>
                         <button class="refresh-map-btn" onclick="refreshClientMapAndShops()" title="Atualizar Mapa"><i class="fa-solid fa-rotate-right"></i></button>
+
+                        <div class="thermometer-box" style="margin-bottom: 10px;">
+                            <div class="thermometer-header">
+                                <span><i class="fa-solid fa-route"></i> Raio de Busca do Cliente: <span id="client-radius-value">350</span> km</span>
+                                <span id="client-radius-badge" class="thermometer-badge" style="background:#dc2626;">Até 350 km</span>
+                            </div>
+                            <input type="range" id="client-radius-slider" min="1" max="350" step="1" value="350" oninput="updateClientRadiusSelection(this.value)" style="width:100%; accent-color:#ea580c; cursor:pointer;">
+                            <div class="thermometer-scale">
+                                <span>1 km</span>
+                                <span>175 km</span>
+                                <span>350 km (Máx)</span>
+                            </div>
+                        </div>
 
                         <div id="nearest-provider-banner" class="nearest-banner">
                             <span><i class="fa-solid fa-location-crosshairs"></i> <b>Mais próximo:</b> Calculando via GPS...</span>
@@ -597,7 +610,7 @@
                         </button>
                     </div>
 
-                    <!-- NOVA SEÇÃO NA ÁREA DO CLIENTE LÁ EMBAIXO: CHAMADOS ABERTOS, CANCELAMENTO E CHAMADOS REALIZADOS -->
+                    <!-- SEÇÃO NA ÁREA DO CLIENTE: CHAMADOS ABERTOS, CANCELAMENTO E CHAMADOS REALIZADOS -->
                     <div class="card" id="client-orders-history-card" style="background: rgba(255, 255, 255, 0.78);">
                         <h2><span><i class="fa-solid fa-clock-rotate-left"></i> Meus Chamados (Abertos e Realizados)</span></h2>
 
@@ -680,22 +693,22 @@
 
                     <div class="card card-mech" style="padding: 12px;">
                         <h2>
-                            <span><i class="fa-solid fa-temperature-half"></i> Borracharias Próximas (até 35 km)</span>
+                            <span><i class="fa-solid fa-temperature-half"></i> Borracharias Próximas (até 350 km)</span>
                         </h2>
 
                         <div class="thermometer-box">
                             <div class="thermometer-header">
-                                <span><i class="fa-solid fa-gauge-high"></i> Raio do Termômetro: <span id="mech-radius-value">15</span> km</span>
-                                <span id="mech-thermometer-badge" class="thermometer-badge" style="background:#16a34a;">Morno • 15 km</span>
+                                <span><i class="fa-solid fa-gauge-high"></i> Raio do Termômetro: <span id="mech-radius-value">350</span> km</span>
+                                <span id="mech-thermometer-badge" class="thermometer-badge" style="background:#dc2626;">Até 350 km</span>
                             </div>
-                            <input type="range" id="mech-radius-slider" min="1" max="35" step="1" value="15" oninput="updateMechanicRadiusThermometer(this.value)" style="width:100%; accent-color:#ea580c; cursor:pointer;">
+                            <input type="range" id="mech-radius-slider" min="1" max="350" step="1" value="350" oninput="updateMechanicRadiusThermometer(this.value)" style="width:100%; accent-color:#ea580c; cursor:pointer;">
                             <div class="thermometer-bar-wrap">
-                                <div id="mech-thermometer-fill" class="thermometer-bar-fill" style="width:42.8%; background:#16a34a;"></div>
+                                <div id="mech-thermometer-fill" class="thermometer-bar-fill" style="width:100%; background:#dc2626;"></div>
                             </div>
                             <div class="thermometer-scale">
                                 <span>1 km (Perto)</span>
-                                <span>18 km (Médio)</span>
-                                <span>35 km (Máx)</span>
+                                <span>175 km (Médio)</span>
+                                <span>350 km (Máx)</span>
                             </div>
                         </div>
 
@@ -794,6 +807,7 @@
                 <div class="mech-profile-box">
                     <p><b>Prestador Mais Próximo Detectado:</b> <span id="modal-nearest-name">Calculando...</span></p>
                     <p><b>Distância Automática via GPS:</b> <span id="modal-km-text">-- km</span></p>
+                    <p><b>Raio Selecionado:</b> <span id="modal-radius-text">350 km</span></p>
                     <p><b>Pagamento Escolhido:</b> <span id="modal-pay-mode-text" style="text-transform:uppercase; font-weight:bold;">PIX</span></p>
                 </div>
 
@@ -903,9 +917,10 @@
                 <div id="closing-pix-box" style="margin-top: 10px; text-align: center;">
                     <p style="font-size: 11px; color: #333; font-weight:bold;">QR Code Pix Padrão Banco Central:</p>
                     <div style="background:#fff; padding:18px; border:1px solid #ddd; border-radius:16px; display:inline-block; margin-top:5px;">
-                        <div id="qr-code-container" style="width:176px; height:176px; margin:0 auto; display:flex; align-items:center; justify-content:center; background:#ffffff;"></div>
+                        <div id="qr-code-container" style="width:192px; height:192px; margin:0 auto; display:flex; align-items:center; justify-content:center; background:#ffffff;"></div>
                         <p style="font-size: 12px; color:#16a34a; font-weight:bold; margin-top:8px;" id="qr-valor-label">Valor: R$ 0,00</p>
-                        <p style="font-size: 11px; color:#dc2626; font-weight:bold;">RESGATE 24 HORAS LTDA</p>
+                        <p style="font-size: 11px; color:#1e3a8a; font-weight:bold; margin-top:2px;" id="qr-pix-key-label">Chave Pix: --</p>
+                        <p style="font-size: 11px; color:#dc2626; font-weight:bold; margin-top:2px;">RESGATE 24 HORAS LTDA</p>
                         <p style="font-size: 10px; color:#333;">CNPJ: 70.004.251/0001-20</p>
                     </div>
                     <button type="button" class="btn-primary" style="background: rgba(2, 136, 209, 0.85); margin-top:8px; padding:8px; font-size:12px;" onclick="copyPixCodeToClipboard()"><i class="fa-solid fa-copy"></i> Copiar Código Pix (Copia e Cola)</button>
@@ -989,7 +1004,8 @@
         var revenueChartInstance = null;
         var revenueChartMode = 'months';
 
-        var mechanicMaxRadiusKm = 15;
+        var mechanicMaxRadiusKm = 350;
+        var clientMaxRadiusKm = 350;
         var knownOrderIds = new Set();
         var ordersListenerInitialized = false;
         var titleBlinkInterval = null;
@@ -1344,27 +1360,31 @@
         }
 
         function updateMechanicRadiusThermometer(val) {
-            var km = Math.min(35, Math.max(1, parseInt(val, 10) || 15));
+            var km = Math.min(350, Math.max(1, parseInt(val, 10) || 350));
             mechanicMaxRadiusKm = km;
+            var sliderEl = document.getElementById('mech-radius-slider');
+            if (sliderEl && parseInt(sliderEl.value, 10) !== km) {
+                sliderEl.value = km;
+            }
             var valEl = document.getElementById('mech-radius-value');
             var badgeEl = document.getElementById('mech-thermometer-badge');
             var fillEl = document.getElementById('mech-thermometer-fill');
 
             if (valEl) valEl.innerText = km;
-            var pct = ((km / 35) * 100).toFixed(1);
+            var pct = ((km / 350) * 100).toFixed(1);
             if (fillEl) fillEl.style.width = pct + "%";
 
             var color = "#16a34a";
             var label = "Perto";
-            if (km <= 10) {
+            if (km <= 50) {
                 color = "#16a34a";
                 label = "Frio • Perto";
-            } else if (km <= 24) {
+            } else if (km <= 200) {
                 color = "#d97706";
                 label = "Morno • Médio";
             } else {
                 color = "#dc2626";
-                label = "Quente • Ampliado";
+                label = "Quente • Até 350 km";
             }
 
             if (fillEl) fillEl.style.backgroundColor = color;
@@ -1375,7 +1395,24 @@
             loadMechanicTireShopsWithinRadius();
         }
 
-        // Exibe apenas as Borracharias cadastradas por você, exclusivamente na tela do mecânico
+        function updateClientRadiusSelection(val) {
+            var km = Math.min(350, Math.max(1, parseInt(val, 10) || 350));
+            clientMaxRadiusKm = km;
+            var sliderEl = document.getElementById('client-radius-slider');
+            if (sliderEl && parseInt(sliderEl.value, 10) !== km) {
+                sliderEl.value = km;
+            }
+            var valEl = document.getElementById('client-radius-value');
+            var badgeEl = document.getElementById('client-radius-badge');
+            if (valEl) valEl.innerText = km;
+            if (badgeEl) {
+                badgeEl.innerText = `Até ${km} km`;
+                badgeEl.style.backgroundColor = km <= 50 ? '#16a34a' : (km <= 200 ? '#d97706' : '#dc2626');
+            }
+            loadClientShopsOnMap();
+        }
+
+        // Exibe apenas as Borracharias cadastradas, exclusivamente na tela do mecânico
         function loadMechanicTireShopsWithinRadius() {
             var listEl = document.getElementById('mech-tire-shops-list');
             if (!listEl) return;
@@ -1400,13 +1437,13 @@
                 matches.sort(function(a, b) { return a._distanceKm - b._distanceKm; });
 
                 if (matches.length === 0) {
-                    listEl.innerHTML = `<p style="font-size:12px; color:#333;">Nenhuma borracharia cadastrada encontrada em até ${mechanicMaxRadiusKm} km. Aumente o termômetro acima.</p>`;
+                    listEl.innerHTML = `<p style="font-size:12px; color:#333;">Nenhuma borracharia cadastrada encontrada em até ${mechanicMaxRadiusKm} km. Ajuste o termômetro acima (até 350 km).</p>`;
                     return;
                 }
 
                 var html = '';
                 matches.forEach(function(s) {
-                    var borderCol = s._distanceKm <= 10 ? '#16a34a' : (s._distanceKm <= 24 ? '#d97706' : '#dc2626');
+                    var borderCol = s._distanceKm <= 50 ? '#16a34a' : (s._distanceKm <= 200 ? '#d97706' : '#dc2626');
                     html += `<div class="mech-shop-item" style="border-left-color:${borderCol};" onclick='openShopDetails(${JSON.stringify(s).replace(/"/g, "&quot;")})'>
                         <div style="display:flex; justify-content:space-between; align-items:center;">
                             <b>${s.name}</b>
@@ -1513,10 +1550,6 @@
             if (!qrContainer) return;
             qrContainer.innerHTML = "";
 
-            var tempHolder = document.createElement('div');
-            tempHolder.style.display = 'none';
-            document.body.appendChild(tempHolder);
-
             var imgEl = document.createElement('img');
             imgEl.alt = "QR Code Pix";
             imgEl.style.width = "176px";
@@ -1524,7 +1557,15 @@
             imgEl.style.display = "block";
             imgEl.style.background = "#ffffff";
 
-            var generatedFromLib = false;
+            var fallbackUrl = "https://api.qrserver.com/v1/create-qr-code/?size=200x200&margin=12&ecc=M&data=" + encodeURIComponent(payloadText);
+            imgEl.src = fallbackUrl;
+
+            var tempHolder = document.createElement('div');
+            tempHolder.style.position = 'fixed';
+            tempHolder.style.left = '-9999px';
+            tempHolder.style.top = '-9999px';
+            document.body.appendChild(tempHolder);
+
             if (typeof QRCode !== "undefined") {
                 try {
                     new QRCode(tempHolder, {
@@ -1538,23 +1579,26 @@
                     var libCanvas = tempHolder.querySelector('canvas');
                     var libImg = tempHolder.querySelector('img');
                     if (libCanvas && typeof libCanvas.toDataURL === 'function') {
-                        imgEl.src = libCanvas.toDataURL("image/png");
-                        generatedFromLib = true;
+                        var dataUrl = libCanvas.toDataURL("image/png");
+                        if (dataUrl && dataUrl.startsWith("data:image/png")) {
+                            imgEl.src = dataUrl;
+                        }
                     } else if (libImg && libImg.src) {
                         imgEl.src = libImg.src;
-                        generatedFromLib = true;
                     }
                 } catch (err) {
-                    generatedFromLib = false;
+                    imgEl.src = fallbackUrl;
                 }
             }
 
+            imgEl.onerror = function() {
+                if (imgEl.src !== fallbackUrl) {
+                    imgEl.src = fallbackUrl;
+                }
+            };
+
             if (tempHolder && tempHolder.parentNode) {
                 tempHolder.parentNode.removeChild(tempHolder);
-            }
-
-            if (!generatedFromLib || !imgEl.src) {
-                imgEl.src = "https://api.qrserver.com/v1/create-qr-code/?size=176x176&margin=12&ecc=M&data=" + encodeURIComponent(payloadText);
             }
 
             qrContainer.appendChild(imgEl);
@@ -1585,7 +1629,7 @@
         function botReply(action) {
             var stream = document.getElementById('bot-chat-stream');
             if(!stream) return;
-            var text = (action === 'como') ? "O Resgate 24 Horas detecta via GPS a oficina mais próxima e calcula o valor automaticamente. Você só paga ao concluir!" : "Você pode pagar via Pix (QR Code válido em todos os bancos) ou em dinheiro (com opção de receber troco online pela plataforma).";
+            var text = (action === 'como') ? "O Resgate 24 Horas detecta via GPS a oficina mais próxima (até 350 km) e calcula o valor automaticamente. Você só paga ao concluir!" : "Você pode pagar via Pix (QR Code válido em todos os bancos) ou em dinheiro (com opção de receber troco online pela plataforma).";
             stream.innerHTML += `<div class="bot-msg user">${action === 'como' ? 'Como funciona?' : 'Sobre o Pagamento'}</div>`;
             stream.innerHTML += `<div class="bot-msg">${text}</div>`;
             stream.scrollTop = stream.scrollHeight;
@@ -1932,7 +1976,8 @@
             loadDismissedOrdersForMechanic();
             registerBackgroundServiceWorker();
             syncNotificationPermissionUI();
-            updateMechanicRadiusThermometer(document.getElementById('mech-radius-slider').value || 15);
+            updateMechanicRadiusThermometer(document.getElementById('mech-radius-slider').value || 350);
+            updateClientRadiusSelection(document.getElementById('client-radius-slider').value || 350);
 
             var savedUser = localStorage.getItem('resgate_user');
             if(savedUser) {
@@ -2879,7 +2924,7 @@
                 navigator.geolocation.getCurrentPosition(function(pos) {
                     clientLat = pos.coords.latitude;
                     clientLng = pos.coords.longitude;
-                    mapClient = L.map('map-client').setView([clientLat, clientLng], 13);
+                    mapClient = L.map('map-client').setView([clientLat, clientLng], 12);
                     L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png').addTo(mapClient);
                     L.marker([clientLat, clientLng]).addTo(mapClient).bindPopup("Sua Localização GPS").openPopup();
                     loadClientShopsOnMap();
@@ -2893,7 +2938,7 @@
             if (currentMechanic && !mapMechanic) {
                 var startLat = currentMechanic.lat || clientLat;
                 var startLng = currentMechanic.lng || clientLng;
-                mapMechanic = L.map('map-mechanic').setView([startLat, startLng], 13);
+                mapMechanic = L.map('map-mechanic').setView([startLat, startLng], 12);
                 L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png').addTo(mapMechanic);
                 L.marker([startLat, startLng]).addTo(mapMechanic).bindPopup("Sua Localização (Oficina)").openPopup();
                 renderMechanicOrderRedDots(cachedAllOrders);
@@ -2985,9 +3030,11 @@
                     snap.forEach((child) => {
                         var s = child.val();
                         var dist = calculateDistanceKm(clientLat, clientLng, s.lat, s.lng);
-                        s._distanceKm = dist;
-                        s._isOnlineMech = false;
-                        combinedProviders.push(s);
+                        if (dist <= clientMaxRadiusKm) {
+                            s._distanceKm = dist;
+                            s._isOnlineMech = false;
+                            combinedProviders.push(s);
+                        }
                     });
                 }
 
@@ -2997,9 +3044,11 @@
                             var m = child.val();
                             if(m.online && m.lat && m.lng && m.isVerified) {
                                 var distM = calculateDistanceKm(clientLat, clientLng, m.lat, m.lng);
-                                m._distanceKm = distM;
-                                m._isOnlineMech = true;
-                                combinedProviders.push(m);
+                                if (distM <= clientMaxRadiusKm) {
+                                    m._distanceKm = distM;
+                                    m._isOnlineMech = true;
+                                    combinedProviders.push(m);
+                                }
                             }
                         });
                     }
@@ -3020,7 +3069,7 @@
                     } else {
                         nearestProviderData = { name: "Central Resgate 24h", distanceKm: 5.0, pricePerKm: 3.50 };
                         document.getElementById('nearest-provider-banner').innerHTML = `
-                            <span><i class="fa-solid fa-location-crosshairs"></i> <b>Raio de busca:</b> Central 24h</span>
+                            <span><i class="fa-solid fa-location-crosshairs"></i> <b>Raio até ${clientMaxRadiusKm} km:</b> Central 24h</span>
                             <span id="nearest-km-badge" style="background:rgba(255,255,255,0.25); padding:3px 10px; border-radius:50px; font-weight:bold;">5.0 km</span>
                         `;
                     }
@@ -3053,7 +3102,7 @@
                         </div>`;
                     });
 
-                    listContainer.innerHTML = html || '<p style="font-size:12px; color:#111;">Nenhuma oficina próxima encontrada.</p>';
+                    listContainer.innerHTML = html || `<p style="font-size:12px; color:#111;">Nenhuma oficina encontrada no raio de até ${clientMaxRadiusKm} km.</p>`;
                 });
             });
         }
@@ -3103,6 +3152,7 @@
         function openConfirmationModal() {
             document.getElementById('modal-nearest-name').innerText = nearestProviderData.name;
             document.getElementById('modal-km-text').innerText = nearestProviderData.distanceKm + " km";
+            document.getElementById('modal-radius-text').innerText = clientMaxRadiusKm + " km";
             document.getElementById('modal-pay-mode-text').innerText = selectedPaymentMethod === 'cash' ? 'DINHEIRO' : 'PIX';
             document.getElementById('modal-confirm').classList.add('active');
         }
@@ -3155,6 +3205,7 @@
                 onlineChangeSent: 0,
                 trocoDetails: trocoInfo,
                 reference: document.getElementById('reference').value || 'Não informada',
+                maxSearchRadiusKm: clientMaxRadiusKm,
                 distanceKm: autoKm.toFixed(1),
                 clientTotal: autoTotal.toFixed(2),
                 mechPay: autoMechGain.toFixed(2),
@@ -3431,6 +3482,8 @@
                 if(d.status === 'in_custody' && dismissedOrderIds.has(d.id)) return;
 
                 var realDist = currentMechanic ? calculateDistanceKm(currentMechanic.lat, currentMechanic.lng, d.lat, d.lng) : (d.distanceKm || 3.5);
+                if(d.status === 'in_custody' && realDist > mechanicMaxRadiusKm) return;
+
                 var payLabel = d.paymentMode === 'cash' ? 'DINHEIRO' : 'PIX';
 
                 if(d.status === 'accepted' && currentMechanic && d.mechanicId === currentMechanic.id) {
@@ -3475,7 +3528,7 @@
                     `;
                 }
             });
-            if(container) container.innerHTML = html || '<p style="font-size:12px; text-align:center; color:#111;">Nenhum chamado no momento.</p>';
+            if(container) container.innerHTML = html || `<p style="font-size:12px; text-align:center; color:#111;">Nenhum chamado no raio de até ${mechanicMaxRadiusKm} km no momento.</p>`;
         }
 
         function listenLiveOrders() {
@@ -3488,7 +3541,8 @@
                 }
 
                 var openInCustodyOrders = allOrders.filter(function(ord) {
-                    return ord.status === 'in_custody' && !dismissedOrderIds.has(ord.id);
+                    var distOrder = currentMechanic ? calculateDistanceKm(currentMechanic.lat, currentMechanic.lng, ord.lat, ord.lng) : (ord.distanceKm || 3.5);
+                    return ord.status === 'in_custody' && !dismissedOrderIds.has(ord.id) && distOrder <= mechanicMaxRadiusKm;
                 });
                 var currentActiveIds = new Set();
                 openInCustodyOrders.forEach(function(ord) {
@@ -3575,12 +3629,13 @@
                 changeInput.value = "0.00";
             }
 
-            var pixKeyToUse = (currentMechanic && currentMechanic.pixKey) ? currentMechanic.pixKey : "70004251000120";
+            var rawPixKey = (currentMechanic && currentMechanic.pixKey) ? currentMechanic.pixKey.trim() : "70004251000120";
             var pixNameToUse = (currentMechanic && currentMechanic.name) ? currentMechanic.name : "RESGATE 24 HORAS LTDA";
 
-            currentPixCopyPaste = generateValidPixPayload(pixKeyToUse, pixNameToUse, "SAO PAULO", closingOrderTotal);
+            currentPixCopyPaste = generateValidPixPayload(rawPixKey, pixNameToUse, "SAO PAULO", closingOrderTotal);
             renderPixQrCode(currentPixCopyPaste);
             document.getElementById('qr-valor-label').innerText = "Valor: " + formatBRL(closingOrderTotal);
+            document.getElementById('qr-pix-key-label').innerText = "Chave Pix: " + normalizePixKeyForBRCode(rawPixKey);
 
             document.getElementById('modal-complete-service').classList.add('active');
         }
