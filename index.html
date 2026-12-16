@@ -145,7 +145,9 @@
         .searching-radar-box i { font-size: 40px; color: #c2410c; margin-bottom: 10px; animation: pulseRadar 1.5s infinite; }
         @keyframes pulseRadar { 0% { transform: scale(1); opacity: 1; } 50% { transform: scale(1.15); opacity: 0.7; } 100% { transform: scale(1); opacity: 1; } }
 
-        .order-card { background: rgba(254, 252, 232, 0.82); backdrop-filter: blur(10px); border-left: 5px solid #f97316; border: 1px solid rgba(255, 255, 255, 0.7); padding: 12px; border-radius: 16px; margin-bottom: 10px; color: #111; }
+        .order-card { background: rgba(254, 252, 232, 0.82); backdrop-filter: blur(10px); border-left: 5px solid #f97316; border: 1px solid rgba(255, 255, 255, 0.7); padding: 12px; border-radius: 16px; margin-bottom: 10px; color: #111; position: relative; }
+        .btn-dismiss-order-x { background: rgba(220, 38, 38, 0.14); border: 1px solid rgba(220, 38, 38, 0.45); color: #b91c1c; width: 26px; height: 26px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-size: 14px; font-weight: bold; cursor: pointer; flex-shrink: 0; line-height: 1; }
+        .btn-dismiss-order-x:active { transform: scale(0.92); background: rgba(220, 38, 38, 0.28); }
         .pin-box { background: rgba(224, 242, 254, 0.85); border: 2px dashed #0288d1; padding: 10px; border-radius: 16px; text-align: center; margin: 10px 0; }
         .pin-code-text { font-size: 24px; font-weight: bold; color: #0288d1; letter-spacing: 4px; margin-top: 4px; }
 
@@ -174,6 +176,8 @@
         .open-order-status-box { background: rgba(254, 249, 195, 0.94); border: 1px solid #f59e0b; border-left: 4px solid #ea580c; border-radius: 14px; padding: 10px; margin-bottom: 10px; font-size: 12px; color: #111; }
         .chart-tab-btn { flex: 1; padding: 8px 12px; border-radius: 50px; border: 1px solid #2563eb; background: #eff6ff; color: #1e3a8a; font-size: 12px; font-weight: bold; cursor: pointer; }
         .chart-tab-btn.active { background: #1d4ed8; color: #fff; }
+        #qr-code-container canvas { display: none !important; }
+        #qr-code-container img { display: block !important; width: 176px !important; height: 176px !important; margin: 0 auto !important; background: #ffffff !important; }
     </style>
 </head>
 <body>
@@ -759,7 +763,7 @@
                         <div class="map-box" style="margin-top: 8px; margin-bottom: 5px;">
                             <div id="map-mechanic" style="width: 100%; height: 100%; border-radius: 14px;"></div>
                         </div>
-                        <p style="font-size: 11px; color: #333;" id="mech-map-status-text">Fique Online para receber solicitações próximas via GPS.</p>
+                        <p style="font-size: 11px; color: #333;" id="mech-map-status-text">Fique Online para receber solicitações próximas via GPS. Toque no pontinho vermelho do chamado para ver informações rápidas.</p>
                     </div>
 
                     <div class="card card-mech">
@@ -898,8 +902,8 @@
 
                 <div id="closing-pix-box" style="margin-top: 10px; text-align: center;">
                     <p style="font-size: 11px; color: #333; font-weight:bold;">QR Code Pix Padrão Banco Central:</p>
-                    <div style="background:#fff; padding:16px; border:1px solid #ddd; border-radius:16px; display:inline-block; margin-top:5px;">
-                        <div id="qr-code-container" style="width:170px; height:170px; margin:0 auto; display:flex; align-items:center; justify-content:center; background:#fff;"></div>
+                    <div style="background:#fff; padding:18px; border:1px solid #ddd; border-radius:16px; display:inline-block; margin-top:5px;">
+                        <div id="qr-code-container" style="width:176px; height:176px; margin:0 auto; display:flex; align-items:center; justify-content:center; background:#ffffff;"></div>
                         <p style="font-size: 12px; color:#16a34a; font-weight:bold; margin-top:8px;" id="qr-valor-label">Valor: R$ 0,00</p>
                         <p style="font-size: 11px; color:#dc2626; font-weight:bold;">RESGATE 24 HORAS LTDA</p>
                         <p style="font-size: 10px; color:#333;">CNPJ: 70.004.251/0001-20</p>
@@ -972,6 +976,8 @@
         var mapClient;
         var mapMechanic;
         var mechLiveMarker = null;
+        var mechOrderRedDots = [];
+        var dismissedOrderIds = new Set();
         var watchPosId = null;
         var shopMarkers = [];
         var activeSelectedShop = null;
@@ -1013,6 +1019,33 @@
         var SUPPORT_PHONE = "5519998034841";
         var currentPixCopyPaste = "";
         var completedOrderForReview = null;
+
+        function loadDismissedOrdersForMechanic() {
+            dismissedOrderIds = new Set();
+            try {
+                var saved = JSON.parse(localStorage.getItem('resgate_dismissed_orders') || '[]');
+                if (Array.isArray(saved)) {
+                    saved.forEach(function(id) { dismissedOrderIds.add(id); });
+                }
+            } catch (e) {}
+        }
+
+        function dismissOrderOnMechanicScreen(orderId) {
+            if (!orderId) return;
+            dismissedOrderIds.add(orderId);
+            try {
+                localStorage.setItem('resgate_dismissed_orders', JSON.stringify(Array.from(dismissedOrderIds)));
+            } catch (e) {}
+
+            var remaining = cachedAllOrders.filter(function(o) {
+                return o.status === 'in_custody' && !dismissedOrderIds.has(o.id);
+            });
+            if (remaining.length === 0) {
+                stopRingtoneLoop();
+                stopTitleAlertBlink();
+            }
+            renderMechanicOrdersAndMapPins(cachedAllOrders);
+        }
 
         function formatBRL(num) {
             var val = parseFloat(num || 0);
@@ -1181,14 +1214,15 @@
                 stopRingtoneLoop();
                 return;
             }
-            if (!openOrdersList || openOrdersList.length === 0) {
+            var visibleOpen = (openOrdersList || []).filter(function(o) { return !dismissedOrderIds.has(o.id); });
+            if (visibleOpen.length === 0) {
                 stopRingtoneLoop();
                 stopTitleAlertBlink();
                 return;
             }
             var stopBtn = document.getElementById('btn-stop-ring-alert');
             if (stopBtn) stopBtn.style.display = 'inline-block';
-            startTitleAlertBlink("Chamado na tela: " + (openOrdersList[0].problem || "Socorro"));
+            startTitleAlertBlink("Chamado na tela: " + (visibleOpen[0].problem || "Socorro"));
 
             if (!continuousScreenRingInterval) {
                 playSingleRingBurst();
@@ -1197,7 +1231,9 @@
                         stopRingtoneLoop();
                         return;
                     }
-                    var stillHasOpen = cachedAllOrders.some(function(o) { return o.status === 'in_custody'; });
+                    var stillHasOpen = cachedAllOrders.some(function(o) {
+                        return o.status === 'in_custody' && !dismissedOrderIds.has(o.id);
+                    });
                     if (!stillHasOpen) {
                         stopRingtoneLoop();
                         stopTitleAlertBlink();
@@ -1274,7 +1310,7 @@
                 sharedAudioCtx.resume().catch(function() {});
             }
             if (isOnline && (currentRole === 'mechanic' || currentRole === 'winch')) {
-                var openOrders = cachedAllOrders.filter(function(o) { return o.status === 'in_custody'; });
+                var openOrders = cachedAllOrders.filter(function(o) { return o.status === 'in_custody' && !dismissedOrderIds.has(o.id); });
                 if (openOrders.length > 0) startContinuousOrderOnScreenLoop(openOrders);
             }
         });
@@ -1286,16 +1322,17 @@
                     sharedAudioCtx.resume().catch(function() {});
                 }
                 if (isOnline && (currentRole === 'mechanic' || currentRole === 'winch')) {
-                    var openOrders = cachedAllOrders.filter(function(o) { return o.status === 'in_custody'; });
+                    var openOrders = cachedAllOrders.filter(function(o) { return o.status === 'in_custody' && !dismissedOrderIds.has(o.id); });
                     if (openOrders.length > 0) startContinuousOrderOnScreenLoop(openOrders);
                 }
             }
         });
 
         function triggerMechanicIncomingOrderAlert(orderData) {
+            if (dismissedOrderIds.has(orderData.id)) return;
             if (!isOnline || (currentRole !== 'mechanic' && currentRole !== 'winch')) return;
             playAlertTone();
-            var openOrders = cachedAllOrders.filter(function(o) { return o.status === 'in_custody'; });
+            var openOrders = cachedAllOrders.filter(function(o) { return o.status === 'in_custody' && !dismissedOrderIds.has(o.id); });
             startContinuousOrderOnScreenLoop(openOrders.length > 0 ? openOrders : [orderData]);
             if (navigator.vibrate) {
                 try { navigator.vibrate([600, 200, 600, 200, 600]); } catch (e) {}
@@ -1407,21 +1444,17 @@
             let trimmed = (rawKey || "").trim();
             if (!trimmed) return "70004251000120";
 
-            // E-mail ou chave aleatória (UUID / alfanumérica)
             if (trimmed.includes("@")) {
                 return trimmed.replace(/[^a-zA-Z0-9@._\-+]/g, "").substring(0, 77);
             }
 
             let digitsOnly = trimmed.replace(/\D/g, "");
-            // Telefone celular/fixo com DDD (10 ou 11 dígitos) -> formato internacional +55... exigido no BR Code
             if ((digitsOnly.length === 11 || digitsOnly.length === 10) && !trimmed.startsWith("00")) {
                 return "+55" + digitsOnly;
             }
-            // Telefone já com 55 no início (12 ou 13 dígitos)
             if ((digitsOnly.length === 13 || digitsOnly.length === 12) && digitsOnly.startsWith("55")) {
                 return "+" + digitsOnly;
             }
-            // CPF (11 dígitos) ou CNPJ (14 dígitos)
             if (digitsOnly.length === 11 || digitsOnly.length === 14) {
                 return digitsOnly;
             }
@@ -1460,7 +1493,7 @@
 
             let payloadWithoutCRC =
                 formatEMVField("00", "01") +
-                formatEMVField("01", "12") +
+                formatEMVField("01", "11") +
                 merchantAccountInfo +
                 formatEMVField("52", "0000") +
                 formatEMVField("53", "986") +
@@ -1468,7 +1501,7 @@
                 formatEMVField("58", "BR") +
                 formatEMVField("59", cleanName) +
                 formatEMVField("60", cleanCity) +
-                formatEMVField("62", formatEMVField("05", "RESGATE24H")) +
+                formatEMVField("62", formatEMVField("05", "***")) +
                 "6304";
 
             let crc = computeCRC16(payloadWithoutCRC);
@@ -1480,28 +1513,51 @@
             if (!qrContainer) return;
             qrContainer.innerHTML = "";
 
+            var tempHolder = document.createElement('div');
+            tempHolder.style.display = 'none';
+            document.body.appendChild(tempHolder);
+
+            var imgEl = document.createElement('img');
+            imgEl.alt = "QR Code Pix";
+            imgEl.style.width = "176px";
+            imgEl.style.height = "176px";
+            imgEl.style.display = "block";
+            imgEl.style.background = "#ffffff";
+
+            var generatedFromLib = false;
             if (typeof QRCode !== "undefined") {
                 try {
-                    new QRCode(qrContainer, {
+                    new QRCode(tempHolder, {
                         text: payloadText,
-                        width: 170,
-                        height: 170,
+                        width: 176,
+                        height: 176,
                         colorDark: "#000000",
                         colorLight: "#ffffff",
                         correctLevel: QRCode.CorrectLevel.M
                     });
-                    return;
+                    var libCanvas = tempHolder.querySelector('canvas');
+                    var libImg = tempHolder.querySelector('img');
+                    if (libCanvas && typeof libCanvas.toDataURL === 'function') {
+                        imgEl.src = libCanvas.toDataURL("image/png");
+                        generatedFromLib = true;
+                    } else if (libImg && libImg.src) {
+                        imgEl.src = libImg.src;
+                        generatedFromLib = true;
+                    }
                 } catch (err) {
-                    console.log(err);
+                    generatedFromLib = false;
                 }
             }
 
-            var fallbackImg = document.createElement('img');
-            fallbackImg.src = "https://api.qrserver.com/v1/create-qr-code/?size=170x170&margin=8&data=" + encodeURIComponent(payloadText);
-            fallbackImg.alt = "QR Code Pix";
-            fallbackImg.style.width = "170px";
-            fallbackImg.style.height = "170px";
-            qrContainer.appendChild(fallbackImg);
+            if (tempHolder && tempHolder.parentNode) {
+                tempHolder.parentNode.removeChild(tempHolder);
+            }
+
+            if (!generatedFromLib || !imgEl.src) {
+                imgEl.src = "https://api.qrserver.com/v1/create-qr-code/?size=176x176&margin=12&ecc=M&data=" + encodeURIComponent(payloadText);
+            }
+
+            qrContainer.appendChild(imgEl);
         }
 
         function copyPixCodeToClipboard() {
@@ -1873,6 +1929,7 @@
 
         window.onload = function() {
             getOrCreateClientSessionId();
+            loadDismissedOrdersForMechanic();
             registerBackgroundServiceWorker();
             syncNotificationPermissionUI();
             updateMechanicRadiusThermometer(document.getElementById('mech-radius-slider').value || 15);
@@ -2146,8 +2203,8 @@
                 loadMechanicWallet();
                 loadWithdrawHistory();
                 loadMechanicTireShopsWithinRadius();
-                listenLiveOrders();
                 initMechanicMap();
+                listenLiveOrders();
                 checkMechanicVerificationState();
                 refreshMechPhotoNoticeVisibility();
 
@@ -2768,7 +2825,6 @@
 
         function goToWelcome() {
             stopTitleAlertBlink();
-            // Mantém o estado online do mecânico/guincho se ele tiver ativado (só desativa ao clicar em Ficar Online / Offline)
             if (!isOnline) {
                 stopRingtoneLoop();
             }
@@ -2835,10 +2891,71 @@
 
         function initMechanicMap() {
             if (currentMechanic && !mapMechanic) {
-                mapMechanic = L.map('map-mechanic').setView([currentMechanic.lat, currentMechanic.lng], 14);
+                var startLat = currentMechanic.lat || clientLat;
+                var startLng = currentMechanic.lng || clientLng;
+                mapMechanic = L.map('map-mechanic').setView([startLat, startLng], 13);
                 L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png').addTo(mapMechanic);
-                L.marker([currentMechanic.lat, currentMechanic.lng]).addTo(mapMechanic).bindPopup("Sua Localização (Oficina)").openPopup();
+                L.marker([startLat, startLng]).addTo(mapMechanic).bindPopup("Sua Localização (Oficina)").openPopup();
+                renderMechanicOrderRedDots(cachedAllOrders);
+            } else if (mapMechanic) {
+                renderMechanicOrderRedDots(cachedAllOrders);
             }
+        }
+
+        function renderMechanicOrderRedDots(ordersList) {
+            if (!mapMechanic) return;
+            mechOrderRedDots.forEach(function(m) {
+                try { mapMechanic.removeLayer(m); } catch (e) {}
+            });
+            mechOrderRedDots = [];
+
+            var activeCalls = (ordersList || []).filter(function(o) {
+                return o.status && o.status !== 'completed' && o.status !== 'cancelled' && !dismissedOrderIds.has(o.id) && o.lat && o.lng;
+            });
+
+            var statusTextEl = document.getElementById('mech-map-status-text');
+            if (statusTextEl) {
+                if (activeCalls.length > 0) {
+                    statusTextEl.innerText = `🔴 ${activeCalls.length} chamado(s) no mapa — toque no pontinho vermelho para ver detalhes rápidos.`;
+                } else {
+                    statusTextEl.innerText = isOnline
+                        ? "Online no radar: novos chamados aparecerão como pontinhos vermelhos no mapa."
+                        : "Fique Online para receber solicitações próximas via GPS.";
+                }
+            }
+
+            activeCalls.forEach(function(d) {
+                var latNum = parseFloat(d.lat);
+                var lngNum = parseFloat(d.lng);
+                if (isNaN(latNum) || isNaN(lngNum)) return;
+
+                var distKm = currentMechanic ? calculateDistanceKm(currentMechanic.lat, currentMechanic.lng, latNum, lngNum) : (d.distanceKm || '--');
+                var payLabel = d.paymentMode === 'cash' ? 'DINHEIRO' : 'PIX';
+                var extraTroco = (d.paymentMode === 'cash' && d.trocoDetails) ? `<br><b>Troco:</b> ${d.trocoDetails}` : '';
+
+                var redDotIcon = L.divIcon({
+                    className: 'mech-red-dot-pin',
+                    html: `<div style="background:#dc2626; width:18px; height:18px; border-radius:50%; border:3px solid #ffffff; box-shadow:0 0 10px rgba(220,38,38,0.95), 0 2px 5px rgba(0,0,0,0.5); cursor:pointer;"></div>`,
+                    iconSize: [18, 18],
+                    iconAnchor: [9, 9]
+                });
+
+                var popupHtml = `
+                    <div style="font-size:12px; color:#111; min-width:190px; line-height:1.45;">
+                        <div style="font-weight:bold; color:#b91c1c; font-size:13px; margin-bottom:3px;">🔴 ${d.problem || 'Socorro'}</div>
+                        <b>Cliente:</b> ${d.clientName || 'Cliente'}<br>
+                        <b>Veículo:</b> ${d.vehicle || '--'} (${d.locationContext || 'Local'})<br>
+                        <b>Local/Ref.:</b> ${d.reference || 'Não informada'}<br>
+                        <b>Distância:</b> ${distKm} km<br>
+                        <b>Valor:</b> ${formatBRL(d.clientTotal || 0)} • <b>${payLabel}</b>${extraTroco}
+                        ${d.status === 'in_custody' ? `<div style="margin-top:6px;"><button type="button" onclick="acceptOrder('${d.id}', ${latNum}, ${lngNum})" style="background:#16a34a; color:#fff; border:none; border-radius:12px; padding:4px 10px; font-size:11px; font-weight:bold; cursor:pointer; width:100%;">Aceitar Chamado</button></div>` : ''}
+                    </div>
+                `;
+
+                var dotMarker = L.marker([latNum, lngNum], { icon: redDotIcon }).addTo(mapMechanic);
+                dotMarker.bindPopup(popupHtml);
+                mechOrderRedDots.push(dotMarker);
+            });
         }
 
         function refreshClientMapAndShops() {
@@ -3265,7 +3382,7 @@
                 }
                 rtdb.ref('resgate_mechanics/' + currentMechanic.id).update({ online: true });
                 startTransmittingMechanicLocation();
-                var openOrders = cachedAllOrders.filter(function(o) { return o.status === 'in_custody'; });
+                var openOrders = cachedAllOrders.filter(function(o) { return o.status === 'in_custody' && !dismissedOrderIds.has(o.id); });
                 if (openOrders.length > 0) {
                     startContinuousOrderOnScreenLoop(openOrders);
                 }
@@ -3290,6 +3407,7 @@
                         currentMechanic.lng = lng;
                         rtdb.ref('resgate_mechanics/' + currentMechanic.id).update({ lat: lat, lng: lng, online: Boolean(isOnline) });
                         loadMechanicTireShopsWithinRadius();
+                        renderMechanicOrderRedDots(cachedAllOrders);
                         if(activeOrderId) {
                             rtdb.ref('resgate_orders/' + activeOrderId).update({ mechanicLat: lat, mechanicLng: lng });
                         }
@@ -3298,9 +3416,70 @@
             }
         }
 
+        function renderMechanicOrdersAndMapPins(allOrders) {
+            var container = document.getElementById('orders-container');
+            renderMechanicOrderRedDots(allOrders);
+
+            if(!allOrders || allOrders.length === 0) {
+                if(container) container.innerHTML = '<p style="font-size:12px; text-align:center; color:#111;">Nenhum chamado disponível.</p>';
+                return;
+            }
+
+            var html = '';
+            allOrders.forEach((d) => {
+                if(d.status === 'completed' || d.status === 'cancelled') return;
+                if(d.status === 'in_custody' && dismissedOrderIds.has(d.id)) return;
+
+                var realDist = currentMechanic ? calculateDistanceKm(currentMechanic.lat, currentMechanic.lng, d.lat, d.lng) : (d.distanceKm || 3.5);
+                var payLabel = d.paymentMode === 'cash' ? 'DINHEIRO' : 'PIX';
+
+                if(d.status === 'accepted' && currentMechanic && d.mechanicId === currentMechanic.id) {
+                    activeOrderId = d.id;
+                    html += `
+                        <div class="order-card" style="background:rgba(232, 245, 233, 0.92);">
+                            <div style="display:flex; align-items:center; gap:10px; margin-bottom:6px;">
+                                <img src="${d.clientSelfie || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb'}" style="width:40px; height:40px; border-radius:50%; object-fit:cover;">
+                                <div>
+                                    <b>Cliente: ${d.clientName}</b><br>
+                                    <span style="font-size:11px;">Problema: ${d.problem} | Pgto: <b>${payLabel}</b> | Valor: <b>${formatBRL(d.clientTotal)}</b></span>
+                                    ${d.paymentMode === 'cash' ? `<br><span style="font-size:11px; color:#c2410c;"><b>Troco:</b> ${d.trocoDetails || 'Verificar'}</span>` : ''}
+                                </div>
+                            </div>
+                            <button class="btn-primary" style="background: rgba(234, 88, 12, 0.88); margin-top:8px;" onclick="openClosingModal('${d.id}', '${d.clientTotal}', '${d.paymentMode}', '${d.trocoDetails || ''}', '${d.cashGiven || 0}', '${d.suggestedChange || 0}')">Receber Pagamento e Finalizar</button>
+                            <div class="chat-box-container" style="height:120px; margin-top:8px;">
+                                <div class="chat-messages" id="mech-chat-messages"></div>
+                                <div class="chat-input-row">
+                                    <input type="text" id="mech-chat-input" placeholder="Mensagem..." onkeydown="if(event.key==='Enter'){event.preventDefault();sendChatMessage('mech');}">
+                                    <button type="button" style="width: 80px; background: rgba(2, 136, 209, 0.85); border:1px solid rgba(255,255,255,0.6); color:#fff; border-radius:50px; cursor:pointer; font-weight:bold;" onclick="sendChatMessage('mech')">Enviar</button>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                    listenChatMessages(d.id, 'mech-chat-messages');
+                } else if(d.status === 'in_custody') {
+                    var canAccept = currentMechanic && currentMechanic.isVerified && currentMechanic.shopPhoto && currentMechanic.photoConfirmed;
+                    html += `
+                        <div class="order-card">
+                            <div style="display:flex; align-items:flex-start; justify-content:space-between; gap:8px; margin-bottom:6px;">
+                                <div style="display:flex; align-items:center; gap:10px;">
+                                    <img src="${d.clientSelfie || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb'}" style="width:36px; height:36px; border-radius:50%; object-fit:cover;">
+                                    <div><b>🚨 ${d.problem} (${realDist} km)</b><br><span style="font-size:12px;">Cliente: ${d.clientName} | Pagamento: <b>${payLabel}</b></span></div>
+                                </div>
+                                <button type="button" class="btn-dismiss-order-x" title="Ocultar chamado da minha tela" onclick="dismissOrderOnMechanicScreen('${d.id}')">&times;</button>
+                            </div>
+                            ${canAccept ?
+                                `<button class="btn-primary" style="background: rgba(22, 163, 74, 0.85); margin-top:6px;" onclick="acceptOrder('${d.id}', ${d.lat}, ${d.lng})"><i class="fa-solid fa-check"></i> Aceitar Chamado</button>` :
+                                `<p style="color:#dc2626; font-size:11px; font-weight:bold; margin-top:6px;">🔒 Confirmação pendente: Envie e confirme uma foto bonita e iluminada da oficina, moto ou guincho para aceitar chamados.</p>`
+                            }
+                        </div>
+                    `;
+                }
+            });
+            if(container) container.innerHTML = html || '<p style="font-size:12px; text-align:center; color:#111;">Nenhum chamado no momento.</p>';
+        }
+
         function listenLiveOrders() {
             rtdb.ref('resgate_orders').on('value', (snap) => {
-                var container = document.getElementById('orders-container');
                 var allOrders = [];
                 if(snap.exists()) {
                     snap.forEach((child) => {
@@ -3308,7 +3487,9 @@
                     });
                 }
 
-                var openInCustodyOrders = allOrders.filter(function(ord) { return ord.status === 'in_custody'; });
+                var openInCustodyOrders = allOrders.filter(function(ord) {
+                    return ord.status === 'in_custody' && !dismissedOrderIds.has(ord.id);
+                });
                 var currentActiveIds = new Set();
                 openInCustodyOrders.forEach(function(ord) {
                     if (ord.id) {
@@ -3331,58 +3512,7 @@
                     stopTitleAlertBlink();
                 }
 
-                if(!snap.exists()) {
-                    if(container) container.innerHTML = '<p style="font-size:12px; text-align:center; color:#111;">Nenhum chamado disponível.</p>';
-                    return;
-                }
-
-                var html = '';
-                allOrders.forEach((d) => {
-                    if(d.status === 'completed' || d.status === 'cancelled') return;
-
-                    var realDist = currentMechanic ? calculateDistanceKm(currentMechanic.lat, currentMechanic.lng, d.lat, d.lng) : (d.distanceKm || 3.5);
-                    var payLabel = d.paymentMode === 'cash' ? 'DINHEIRO' : 'PIX';
-
-                    if(d.status === 'accepted' && d.mechanicId === currentMechanic.id) {
-                        activeOrderId = d.id;
-                        html += `
-                            <div class="order-card" style="background:rgba(232, 245, 233, 0.92);">
-                                <div style="display:flex; align-items:center; gap:10px; margin-bottom:6px;">
-                                    <img src="${d.clientSelfie || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb'}" style="width:40px; height:40px; border-radius:50%; object-fit:cover;">
-                                    <div>
-                                        <b>Cliente: ${d.clientName}</b><br>
-                                        <span style="font-size:11px;">Problema: ${d.problem} | Pgto: <b>${payLabel}</b> | Valor: <b>${formatBRL(d.clientTotal)}</b></span>
-                                        ${d.paymentMode === 'cash' ? `<br><span style="font-size:11px; color:#c2410c;"><b>Troco:</b> ${d.trocoDetails || 'Verificar'}</span>` : ''}
-                                    </div>
-                                </div>
-                                <button class="btn-primary" style="background: rgba(234, 88, 12, 0.88); margin-top:8px;" onclick="openClosingModal('${d.id}', '${d.clientTotal}', '${d.paymentMode}', '${d.trocoDetails || ''}', '${d.cashGiven || 0}', '${d.suggestedChange || 0}')">Receber Pagamento e Finalizar</button>
-                                <div class="chat-box-container" style="height:120px; margin-top:8px;">
-                                    <div class="chat-messages" id="mech-chat-messages"></div>
-                                    <div class="chat-input-row">
-                                        <input type="text" id="mech-chat-input" placeholder="Mensagem..." onkeydown="if(event.key==='Enter'){event.preventDefault();sendChatMessage('mech');}">
-                                        <button type="button" style="width: 80px; background: rgba(2, 136, 209, 0.85); border:1px solid rgba(255,255,255,0.6); color:#fff; border-radius:50px; cursor:pointer; font-weight:bold;" onclick="sendChatMessage('mech')">Enviar</button>
-                                    </div>
-                                </div>
-                            </div>
-                        `;
-                        listenChatMessages(d.id, 'mech-chat-messages');
-                    } else if(d.status === 'in_custody') {
-                        var canAccept = currentMechanic && currentMechanic.isVerified && currentMechanic.shopPhoto && currentMechanic.photoConfirmed;
-                        html += `
-                            <div class="order-card">
-                                <div style="display:flex; align-items:center; gap:10px; margin-bottom:6px;">
-                                    <img src="${d.clientSelfie || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb'}" style="width:36px; height:36px; border-radius:50%; object-fit:cover;">
-                                    <div><b>🚨 ${d.problem} (${realDist} km)</b><br><span style="font-size:12px;">Cliente: ${d.clientName} | Pagamento: <b>${payLabel}</b></span></div>
-                                </div>
-                                ${canAccept ?
-                                    `<button class="btn-primary" style="background: rgba(22, 163, 74, 0.85); margin-top:6px;" onclick="acceptOrder('${d.id}', ${d.lat}, ${d.lng})"><i class="fa-solid fa-check"></i> Aceitar Chamado</button>` :
-                                    `<p style="color:#dc2626; font-size:11px; font-weight:bold; margin-top:6px;">🔒 Confirmação pendente: Envie e confirme uma foto bonita e iluminada da oficina, moto ou guincho para aceitar chamados.</p>`
-                                }
-                            </div>
-                        `;
-                    }
-                });
-                if(container) container.innerHTML = html || '<p style="font-size:12px; text-align:center; color:#111;">Nenhum chamado no momento.</p>';
+                renderMechanicOrdersAndMapPins(allOrders);
             });
         }
 
