@@ -171,6 +171,7 @@
         .btn-mini { border: 1px solid rgba(255,255,255,0.7); color: #fff; padding: 6px 12px; border-radius: 50px; font-size: 11px; font-weight: bold; cursor: pointer; display: inline-flex; align-items: center; gap: 4px; backdrop-filter: blur(6px); }
 
         .completed-order-item { background: rgba(240, 253, 244, 0.92); border: 1px solid #bbf7d0; border-left: 4px solid #16a34a; border-radius: 14px; padding: 10px; margin-bottom: 8px; font-size: 12px; color: #111; }
+        .open-order-status-box { background: rgba(254, 249, 195, 0.94); border: 1px solid #f59e0b; border-left: 4px solid #ea580c; border-radius: 14px; padding: 10px; margin-bottom: 10px; font-size: 12px; color: #111; }
         .chart-tab-btn { flex: 1; padding: 8px 12px; border-radius: 50px; border: 1px solid #2563eb; background: #eff6ff; color: #1e3a8a; font-size: 12px; font-weight: bold; cursor: pointer; }
         .chart-tab-btn.active { background: #1d4ed8; color: #fff; }
     </style>
@@ -478,8 +479,28 @@
                     <div id="searching-radar" class="searching-radar-box">
                         <i class="fa-solid fa-satellite-dish"></i>
                         <h3 style="color: #dc2626; font-size: 16px; margin-bottom: 5px;">Procurando Mecânicos Próximos...</h3>
-                        <p style="font-size: 12px; color: #111; margin-bottom: 10px;">Avisando oficinas e prestadores em tempo real via GPS.</p>
+                        <p style="font-size: 12px; color: #111; margin-bottom: 10px;">Avisando oficinas e prestadores em tempo real via GPS. Você já pode mandar mensagem no chat abaixo.</p>
                         <button type="button" class="btn-primary" style="background: rgba(220, 38, 38, 0.78); margin-top: 5px; padding: 10px;" onclick="cancelClientOrder()"><i class="fa-solid fa-ban"></i> Cancelar Chamado</button>
+                    </div>
+
+                    <!-- CHAT DO CLIENTE COM O MECÂNICO / PRESTADOR (DISPONÍVEL ASSIM QUE FAZ O PEDIDO) -->
+                    <div id="client-order-chat-card" class="card" style="display: none; background: rgba(224, 242, 254, 0.88); border-color: #38bdf8;">
+                        <h2 style="color: #0369a1;">
+                            <span><i class="fa-solid fa-comments"></i> Chat com o Mecânico / Prestador</span>
+                            <span id="client-chat-status-pill" style="font-size:10px; background:#0288d1; color:#fff; padding:3px 9px; border-radius:20px;">Aguardando</span>
+                        </h2>
+                        <p style="font-size: 11px; color: #1e3a8a; margin-bottom: 4px;">
+                            Fale diretamente com quem está atendendo seu chamado <b id="client-chat-order-id-label"></b>:
+                        </p>
+                        <div class="chat-box-container" style="margin-top: 6px; height: 175px;">
+                            <div class="chat-messages" id="client-chat-messages">
+                                <div class="chat-msg">Chamado enviado! Envie sua mensagem aqui para o mecânico/prestador.</div>
+                            </div>
+                            <div class="chat-input-row">
+                                <input type="text" id="client-chat-input" placeholder="Digite sua mensagem para o mecânico..." onkeydown="if(event.key==='Enter'){event.preventDefault();sendChatMessage('client');}">
+                                <button type="button" style="width: 82px; background: rgba(2, 136, 209, 0.88); border:1px solid rgba(255,255,255,0.6); color:#fff; border-radius:50px; cursor:pointer; font-weight:bold;" onclick="sendChatMessage('client')">Enviar</button>
+                            </div>
+                        </div>
                     </div>
 
                     <div class="card" style="padding: 12px;">
@@ -517,16 +538,6 @@
                             <div class="pin-code-text" id="display-client-pin">----</div>
                         </div>
 
-                        <h3 style="font-size: 13px; color: #0288d1; margin-top: 10px;"><i class="fa-solid fa-comments"></i> Chat com o Prestador</h3>
-                        <div class="chat-box-container">
-                            <div class="chat-messages" id="client-chat-messages">
-                                <div class="chat-msg">Aguardando prestador aceitar o chamado...</div>
-                            </div>
-                            <div class="chat-input-row">
-                                <input type="text" id="client-chat-input" placeholder="Mensagem...">
-                                <button type="button" style="width: 80px; background: rgba(2, 136, 209, 0.8); border:1px solid rgba(255,255,255,0.6); color:#fff; border-radius:50px; cursor:pointer; font-weight:bold;" onclick="sendChatMessage('client')">Enviar</button>
-                            </div>
-                        </div>
                         <button type="button" class="btn-primary" style="background: rgba(220, 38, 38, 0.78); margin-top:10px;" onclick="cancelClientOrder()"><i class="fa-solid fa-ban"></i> Cancelar Chamado em Andamento</button>
                     </div>
 
@@ -580,6 +591,22 @@
                         <button type="button" class="btn-sos" onclick="openConfirmationModal()">
                             <i class="fa-solid fa-triangle-exclamation"></i> Solicitar Socorro (Pagar no Final)
                         </button>
+                    </div>
+
+                    <!-- NOVA SEÇÃO NA ÁREA DO CLIENTE LÁ EMBAIXO: CHAMADOS ABERTOS, CANCELAMENTO E CHAMADOS REALIZADOS -->
+                    <div class="card" id="client-orders-history-card" style="background: rgba(255, 255, 255, 0.78);">
+                        <h2><span><i class="fa-solid fa-clock-rotate-left"></i> Meus Chamados (Abertos e Realizados)</span></h2>
+
+                        <div id="client-open-order-status-box">
+                            <p style="font-size: 12px; color: #333; margin-bottom: 8px;">Verificando se há algum chamado aberto...</p>
+                        </div>
+
+                        <h3 style="font-size: 13px; color: #15803d; margin-top: 10px; margin-bottom: 6px;">
+                            <i class="fa-solid fa-circle-check"></i> Chamados Realizados
+                        </h3>
+                        <div id="client-completed-orders-list" style="max-height: 220px; overflow-y: auto;">
+                            <p style="font-size: 12px; color: #333;">Nenhum chamado realizado ainda.</p>
+                        </div>
                     </div>
 
                     <div class="client-bottom-exit-row">
@@ -1601,7 +1628,135 @@
             box.innerHTML = html;
         }
 
+        function getOrCreateClientSessionId() {
+            var sid = localStorage.getItem('resgate_client_session_id');
+            if (!sid) {
+                sid = 'CLI-' + Math.floor(Math.random() * 900000 + 100000);
+                localStorage.setItem('resgate_client_session_id', sid);
+            }
+            return sid;
+        }
+
+        function belongsToCurrentClient(orderObj) {
+            if (!orderObj) return false;
+            var mySession = getOrCreateClientSessionId();
+            if (orderObj.clientSessionId && orderObj.clientSessionId === mySession) return true;
+            if (currentUser) {
+                var myPhone = (currentUser.phone || '').replace(/\D/g, '');
+                var ordPhone = (orderObj.clientPhone || '').replace(/\D/g, '');
+                if (myPhone && ordPhone && myPhone === ordPhone) return true;
+                if (currentUser.name && orderObj.clientName && currentUser.name.trim().toLowerCase() === orderObj.clientName.trim().toLowerCase()) return true;
+            }
+            return false;
+        }
+
+        function renderClientOrdersSection() {
+            var openBox = document.getElementById('client-open-order-status-box');
+            var completedBox = document.getElementById('client-completed-orders-list');
+            if (!openBox || !completedBox) return;
+
+            var myOrders = cachedAllOrders.filter(o => belongsToCurrentClient(o));
+            var openOrders = myOrders.filter(o => o.status && o.status !== 'completed' && o.status !== 'cancelled');
+            var completedOrders = myOrders.filter(o => o.status === 'completed');
+            completedOrders.sort((a, b) => (b.completedAt || b.createdAt || 0) - (a.completedAt || a.createdAt || 0));
+
+            if (openOrders.length > 0) {
+                var openHtml = '';
+                openOrders.forEach(function(ord) {
+                    var statusText = ord.status === 'accepted'
+                        ? `🟢 Aceito por <b>${ord.mechanicName || 'Prestador'}</b> (a caminho)`
+                        : `🟡 Em aberto — Procurando mecânico/guincho próximo`;
+                    openHtml += `
+                        <div class="open-order-status-box">
+                            <div style="display:flex; justify-content:space-between; align-items:center;">
+                                <b>🚨 Chamado Aberto: ${ord.problem || 'Socorro'}</b>
+                                <span style="font-size:10px; background:#ea580c; color:#fff; padding:2px 8px; border-radius:20px; font-weight:bold;">ABERTO</span>
+                            </div>
+                            <div style="margin-top:4px; font-size:11px; color:#111;">${statusText}</div>
+                            <div style="margin-top:2px; font-size:11px; color:#374151;">
+                                Veículo: <b>${ord.vehicle || '--'}</b> • Distância: <b>${ord.distanceKm || '--'} km</b> • Total: <b>${formatBRL(ord.clientTotal || 0)}</b> • PIN: <b>${ord.clientPin || '----'}</b>
+                            </div>
+                            <div style="display:flex; gap:8px; margin-top:8px;">
+                                <button type="button" class="btn-mini" style="background:rgba(2, 136, 209, 0.9); flex:1; justify-content:center;" onclick="focusClientActiveOrder('${ord.id}')">
+                                    <i class="fa-solid fa-comments"></i> Ver Chat / Acompanhar
+                                </button>
+                                <button type="button" class="btn-mini" style="background:rgba(220, 38, 38, 0.9); flex:1; justify-content:center;" onclick="cancelSpecificClientOrder('${ord.id}')">
+                                    <i class="fa-solid fa-ban"></i> Cancelar Chamado
+                                </button>
+                            </div>
+                        </div>
+                    `;
+                });
+                openBox.innerHTML = openHtml;
+            } else {
+                openBox.innerHTML = `
+                    <div style="background:rgba(241, 245, 249, 0.9); border:1px solid #cbd5e1; border-radius:14px; padding:10px; font-size:12px; color:#334155;">
+                        ✅ <b>Nenhum chamado aberto no momento.</b> Você pode solicitar um novo socorro acima quando precisar.
+                    </div>
+                `;
+            }
+
+            if (completedOrders.length === 0) {
+                completedBox.innerHTML = '<p style="font-size:12px; color:#333;">Nenhum chamado realizado ainda.</p>';
+            } else {
+                var compHtml = '';
+                completedOrders.forEach(function(cOrd) {
+                    var payLabel = cOrd.paymentMode === 'cash' ? 'Dinheiro' : 'Pix';
+                    var dateLabel = cOrd.completedAt ? new Date(cOrd.completedAt).toLocaleString('pt-BR', { day:'2-digit', month:'2-digit', hour:'2-digit', minute:'2-digit' }) : 'Concluído';
+                    compHtml += `
+                        <div class="completed-order-item">
+                            <div style="display:flex; justify-content:space-between; align-items:center;">
+                                <b>✅ ${cOrd.problem || 'Serviço'} (${cOrd.vehicle || 'Veículo'})</b>
+                                <span style="color:#15803d; font-weight:bold;">${formatBRL(cOrd.clientTotal || 0)}</span>
+                            </div>
+                            <div style="color:#374151; font-size:11px; margin-top:3px;">
+                                Prestador: <b>${cOrd.mechanicName || 'Oficina Parceira'}</b> • Pgto: <b>${payLabel}</b> • ${dateLabel}
+                            </div>
+                        </div>
+                    `;
+                });
+                completedBox.innerHTML = compHtml;
+            }
+        }
+
+        function listenClientOrdersHistory() {
+            rtdb.ref('resgate_orders').on('value', function(snap) {
+                var arr = [];
+                if (snap.exists()) {
+                    snap.forEach(function(child) {
+                        arr.push(child.val());
+                    });
+                }
+                cachedAllOrders = arr;
+                renderClientOrdersSection();
+            });
+        }
+
+        function focusClientActiveOrder(orderId) {
+            activeOrderId = orderId;
+            document.getElementById('client-form-card').style.display = 'none';
+            document.getElementById('client-order-chat-card').style.display = 'block';
+            listenChatMessages(orderId, 'client-chat-messages');
+            trackMechanicOnClientMap(orderId);
+            var chatCard = document.getElementById('client-order-chat-card');
+            if (chatCard) chatCard.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+
+        function cancelSpecificClientOrder(orderId) {
+            if (!orderId) return;
+            if (confirm("Deseja realmente cancelar este chamado aberto?")) {
+                rtdb.ref('resgate_orders/' + orderId).update({ status: 'cancelled' }).then(() => {
+                    if (activeOrderId === orderId) {
+                        resetClientToNewOrder(true);
+                    }
+                    renderClientOrdersSection();
+                    alert("🚫 Chamado cancelado com sucesso!");
+                });
+            }
+        }
+
         window.onload = function() {
+            getOrCreateClientSessionId();
             registerBackgroundServiceWorker();
             syncNotificationPermissionUI();
             updateMechanicRadiusThermometer(document.getElementById('mech-radius-slider').value || 15);
@@ -1706,6 +1861,7 @@
 
             document.getElementById('client-profile-form-body').style.display = 'none';
             document.getElementById('toggle-client-profile-btn').style.display = 'inline-block';
+            renderClientOrdersSection();
             alert("✅ Bem-vindo de volta, " + foundUser.name + "! Seus dados e foto foram restaurados.");
         }
 
@@ -1797,6 +1953,7 @@
 
         function proceedDirectLogin(role, lat, lng) {
             if (role === 'client') {
+                getOrCreateClientSessionId();
                 if(!currentUser) currentUser = {};
                 var savedName = document.getElementById('client-profile-name').value.trim();
                 currentUser.name = savedName || "Motorista (Google Auth)";
@@ -1813,6 +1970,7 @@
                 document.getElementById('role-client').classList.add('active');
                 initClientMap();
                 loadClientShopsOnMap();
+                listenClientOrdersHistory();
                 checkClientActiveOrder();
             } else {
                 var mechId = (currentMechanic && currentMechanic.id) ? currentMechanic.id : ('MECH-' + Math.floor(Math.random() * 90000 + 10000));
@@ -1892,6 +2050,7 @@
 
             document.getElementById('client-profile-form-body').style.display = 'none';
             document.getElementById('toggle-client-profile-btn').style.display = 'inline-block';
+            renderClientOrdersSection();
 
             alert("✅ Dados do cliente salvos e arquivados com sucesso!");
         }
@@ -2736,6 +2895,7 @@
 
             var newOrder = {
                 id: orderId,
+                clientSessionId: getOrCreateClientSessionId(),
                 clientName: currentUser ? currentUser.name : "Cliente",
                 clientSelfie: currentUser ? currentUser.selfie : "",
                 clientPhone: currentUser ? currentUser.phone : "11999999999",
@@ -2755,6 +2915,7 @@
                 clientPin: pin,
                 lat: lat,
                 lng: lng,
+                createdAt: Date.now(),
                 status: 'in_custody'
             };
 
@@ -2762,19 +2923,23 @@
                 document.getElementById('client-form-card').style.display = 'none';
                 document.getElementById('searching-radar').style.display = 'block';
                 document.getElementById('client-active-code-card').style.display = 'none';
+                document.getElementById('client-order-chat-card').style.display = 'block';
+                document.getElementById('client-chat-order-id-label').innerText = "#" + orderId;
+                document.getElementById('client-chat-status-pill').innerText = "Aguardando Prestador";
+                document.getElementById('client-chat-status-pill').style.background = "#0288d1";
                 document.getElementById('display-client-pin').innerText = pin;
                 listenChatMessages(orderId, 'client-chat-messages');
                 trackMechanicOnClientMap(orderId);
-                alert("✅ Socorro solicitado! Procurando prestador mais próximo...");
+                alert("✅ Socorro solicitado! Você já pode conversar no chat enquanto o prestador é acionado.");
             });
         }
 
         function cancelClientOrder() {
             if(!activeOrderId) {
-                rtdb.ref('resgate_orders').limitToLast(1).once('value', (snap) => {
+                rtdb.ref('resgate_orders').limitToLast(5).once('value', (snap) => {
                     snap.forEach((child) => {
                         var o = child.val();
-                        if(o.status !== 'completed' && o.status !== 'cancelled') {
+                        if(belongsToCurrentClient(o) && o.status !== 'completed' && o.status !== 'cancelled') {
                             activeOrderId = o.id;
                         }
                     });
@@ -2800,9 +2965,14 @@
             rtdb.ref('resgate_orders/' + orderId).on('value', (snap) => {
                 var o = snap.val();
                 if(o) {
+                    document.getElementById('client-order-chat-card').style.display = 'block';
+                    document.getElementById('client-chat-order-id-label').innerText = "#" + o.id;
+
                     if(o.status === 'accepted') {
                         document.getElementById('searching-radar').style.display = 'none';
                         document.getElementById('client-active-code-card').style.display = 'block';
+                        document.getElementById('client-chat-status-pill').innerText = "Conectado com " + (o.mechanicName || "Prestador");
+                        document.getElementById('client-chat-status-pill').style.background = "#16a34a";
                         document.getElementById('display-accepted-mech').innerText = o.mechanicName || "Oficina Parceira";
                         document.getElementById('display-accepted-km').innerText = (o.distanceKm || "3.5") + " km";
                         document.getElementById('display-accepted-total').innerText = formatBRL(o.clientTotal || 0);
@@ -2824,6 +2994,9 @@
                             }
                             mapClient.panTo(mechPos);
                         }
+                    } else if(o.status === 'in_custody') {
+                        document.getElementById('client-chat-status-pill').innerText = "Aguardando Prestador";
+                        document.getElementById('client-chat-status-pill').style.background = "#0288d1";
                     } else if(o.status === 'completed') {
                         completedOrderForReview = o;
                         document.getElementById('rate-mech-name-label').innerText = o.mechanicName || "Oficina Parceira";
@@ -2855,27 +3028,39 @@
         }
 
         function checkClientActiveOrder() {
-            rtdb.ref('resgate_orders').limitToLast(1).once('value', (snap) => {
-                snap.forEach((child) => {
-                    var o = child.val();
-                    if(currentUser && o.status && o.status !== 'completed' && o.status !== 'cancelled') {
-                        activeOrderId = o.id;
-                        document.getElementById('client-form-card').style.display = 'none';
-                        if(o.status === 'accepted') {
-                            document.getElementById('searching-radar').style.display = 'none';
-                            document.getElementById('client-active-code-card').style.display = 'block';
-                            document.getElementById('display-accepted-mech').innerText = o.mechanicName || "Oficina Parceira";
-                            document.getElementById('display-accepted-km').innerText = (o.distanceKm || "3.5") + " km";
-                            document.getElementById('display-accepted-total').innerText = formatBRL(o.clientTotal || 0);
-                        } else {
-                            document.getElementById('searching-radar').style.display = 'block';
-                            document.getElementById('client-active-code-card').style.display = 'none';
+            rtdb.ref('resgate_orders').once('value', (snap) => {
+                var foundActive = null;
+                if (snap.exists()) {
+                    snap.forEach((child) => {
+                        var o = child.val();
+                        if(belongsToCurrentClient(o) && o.status && o.status !== 'completed' && o.status !== 'cancelled') {
+                            foundActive = o;
                         }
-                        document.getElementById('display-client-pin').innerText = o.clientPin;
-                        listenChatMessages(o.id, 'client-chat-messages');
-                        trackMechanicOnClientMap(o.id);
+                    });
+                }
+                if (foundActive) {
+                    activeOrderId = foundActive.id;
+                    document.getElementById('client-form-card').style.display = 'none';
+                    document.getElementById('client-order-chat-card').style.display = 'block';
+                    document.getElementById('client-chat-order-id-label').innerText = "#" + foundActive.id;
+                    if(foundActive.status === 'accepted') {
+                        document.getElementById('searching-radar').style.display = 'none';
+                        document.getElementById('client-active-code-card').style.display = 'block';
+                        document.getElementById('client-chat-status-pill').innerText = "Conectado com " + (foundActive.mechanicName || "Prestador");
+                        document.getElementById('client-chat-status-pill').style.background = "#16a34a";
+                        document.getElementById('display-accepted-mech').innerText = foundActive.mechanicName || "Oficina Parceira";
+                        document.getElementById('display-accepted-km').innerText = (foundActive.distanceKm || "3.5") + " km";
+                        document.getElementById('display-accepted-total').innerText = formatBRL(foundActive.clientTotal || 0);
+                    } else {
+                        document.getElementById('searching-radar').style.display = 'block';
+                        document.getElementById('client-active-code-card').style.display = 'none';
+                        document.getElementById('client-chat-status-pill').innerText = "Aguardando Prestador";
+                        document.getElementById('client-chat-status-pill').style.background = "#0288d1";
                     }
-                });
+                    document.getElementById('display-client-pin').innerText = foundActive.clientPin;
+                    listenChatMessages(foundActive.id, 'client-chat-messages');
+                    trackMechanicOnClientMap(foundActive.id);
+                }
             });
         }
 
@@ -2887,6 +3072,7 @@
             activeOrderId = null;
             document.getElementById('client-active-code-card').style.display = 'none';
             document.getElementById('searching-radar').style.display = 'none';
+            document.getElementById('client-order-chat-card').style.display = 'none';
             document.getElementById('client-form-card').style.display = 'block';
             if(mechLiveMarker && mapClient) {
                 mapClient.removeLayer(mechLiveMarker);
@@ -2900,8 +3086,12 @@
             var input = document.getElementById(sender + '-chat-input');
             var text = input.value.trim();
             if(!text) return;
+            var senderName = sender === 'client'
+                ? (currentUser && currentUser.name ? currentUser.name : 'Cliente')
+                : (currentMechanic && currentMechanic.name ? currentMechanic.name : 'Prestador');
             rtdb.ref('resgate_chats/' + activeOrderId).push({
-                sender: sender === 'client' ? (currentUser ? currentUser.name : 'Cliente') : currentMechanic.name,
+                sender: senderName,
+                role: sender,
                 text: text,
                 time: Date.now()
             });
@@ -2912,10 +3102,15 @@
             rtdb.ref('resgate_chats/' + orderId).on('value', (snap) => {
                 var container = document.getElementById(containerId);
                 if(!container) return;
+                if(!snap.exists()) {
+                    container.innerHTML = `<div class="chat-msg">Nenhuma mensagem ainda. Escreva abaixo para falar sobre seu socorro!</div>`;
+                    return;
+                }
                 var html = '';
                 snap.forEach((child) => {
                     var m = child.val();
-                    html += `<div class="chat-msg"><b>${m.sender}:</b> ${m.text}</div>`;
+                    var isMe = (containerId === 'client-chat-messages' && m.role === 'client') || (containerId === 'mech-chat-messages' && m.role === 'mech');
+                    html += `<div class="chat-msg ${isMe ? 'me' : ''}"><b>${m.sender}:</b> ${m.text}</div>`;
                 });
                 container.innerHTML = html;
                 container.scrollTop = container.scrollHeight;
@@ -3021,7 +3216,7 @@
                                 <div class="chat-box-container" style="height:120px; margin-top:8px;">
                                     <div class="chat-messages" id="mech-chat-messages"></div>
                                     <div class="chat-input-row">
-                                        <input type="text" id="mech-chat-input" placeholder="Mensagem...">
+                                        <input type="text" id="mech-chat-input" placeholder="Mensagem..." onkeydown="if(event.key==='Enter'){event.preventDefault();sendChatMessage('mech');}">
                                         <button type="button" style="width: 80px; background: rgba(2, 136, 209, 0.85); border:1px solid rgba(255,255,255,0.6); color:#fff; border-radius:50px; cursor:pointer; font-weight:bold;" onclick="sendChatMessage('mech')">Enviar</button>
                                     </div>
                                 </div>
