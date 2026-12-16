@@ -755,7 +755,7 @@
                             <input type="text" id="edit-mech-price" placeholder="3.00">
 
                             <label>Chave Pix para Recebimento / Saques:</label>
-                            <input type="text" id="edit-mech-pix" placeholder="sua-chave@gmail.com ou CNPJ">
+                            <input type="text" id="edit-mech-pix" placeholder="70.004.251/0001-20">
 
                             <div style="margin-top: 10px; display: flex; align-items: center; gap: 8px;">
                                 <input type="checkbox" id="edit-mech-negotiable" style="width: 18px; height: 18px;">
@@ -919,7 +919,7 @@
                     <div style="background:#fff; padding:18px; border:1px solid #ddd; border-radius:16px; display:inline-block; margin-top:5px;">
                         <div id="qr-code-container" style="width:192px; height:192px; margin:0 auto; display:flex; align-items:center; justify-content:center; background:#ffffff;"></div>
                         <p style="font-size: 12px; color:#16a34a; font-weight:bold; margin-top:8px;" id="qr-valor-label">Valor: R$ 0,00</p>
-                        <p style="font-size: 11px; color:#1e3a8a; font-weight:bold; margin-top:2px;" id="qr-pix-key-label">Chave Pix: --</p>
+                        <p style="font-size: 11px; color:#1e3a8a; font-weight:bold; margin-top:2px;" id="qr-pix-key-label">Chave Pix CNPJ: 70.004.251/0001-20</p>
                         <p style="font-size: 11px; color:#dc2626; font-weight:bold; margin-top:2px;">RESGATE 24 HORAS LTDA</p>
                         <p style="font-size: 10px; color:#333;">CNPJ: 70.004.251/0001-20</p>
                     </div>
@@ -983,6 +983,9 @@
         firebase.initializeApp(firebaseConfig);
         const rtdb = firebase.database();
 
+        var SYSTEM_PIX_CNPJ_DISPLAY = "70.004.251/0001-20";
+        var SYSTEM_PIX_CNPJ_KEY = "70004251000120";
+
         var currentRole = 'welcome';
         var currentUser = null;
         var currentMechanic = null;
@@ -1011,7 +1014,6 @@
         var titleBlinkInterval = null;
         var baseDocumentTitle = document.title;
 
-        // Controle de áudio e toque contínuo para o mecânico
         var sharedAudioCtx = null;
         var ringtoneInterval = null;
         var continuousScreenRingInterval = null;
@@ -1412,7 +1414,6 @@
             loadClientShopsOnMap();
         }
 
-        // Exibe apenas as Borracharias cadastradas, exclusivamente na tela do mecânico
         function loadMechanicTireShopsWithinRadius() {
             var listEl = document.getElementById('mech-tire-shops-list');
             if (!listEl) return;
@@ -1477,31 +1478,8 @@
             return `${id}${len}${strVal}`;
         }
 
-        function normalizePixKeyForBRCode(rawKey) {
-            let trimmed = (rawKey || "").trim();
-            if (!trimmed) return "70004251000120";
-
-            if (trimmed.includes("@")) {
-                return trimmed.replace(/[^a-zA-Z0-9@._\-+]/g, "").substring(0, 77);
-            }
-
-            let digitsOnly = trimmed.replace(/\D/g, "");
-            if ((digitsOnly.length === 11 || digitsOnly.length === 10) && !trimmed.startsWith("00")) {
-                return "+55" + digitsOnly;
-            }
-            if ((digitsOnly.length === 13 || digitsOnly.length === 12) && digitsOnly.startsWith("55")) {
-                return "+" + digitsOnly;
-            }
-            if (digitsOnly.length === 11 || digitsOnly.length === 14) {
-                return digitsOnly;
-            }
-
-            let cleaned = trimmed.replace(/[^a-zA-Z0-9@._\-+]/g, "").substring(0, 77);
-            return cleaned || "70004251000120";
-        }
-
-        function generateValidPixPayload(pixKey, merchantName, merchantCity, amountFloat) {
-            let formattedKey = normalizePixKeyForBRCode(pixKey);
+        function generateValidPixPayload(merchantName, merchantCity, amountFloat) {
+            let cnpjKey = SYSTEM_PIX_CNPJ_KEY;
 
             let cleanName = (merchantName || "RESGATE 24 HORAS")
                 .normalize("NFD")
@@ -1525,7 +1503,7 @@
             let amountStr = safeAmount.toFixed(2);
 
             let gui = formatEMVField("00", "br.gov.bcb.pix");
-            let keyField = formatEMVField("01", formattedKey);
+            let keyField = formatEMVField("01", cnpjKey);
             let merchantAccountInfo = formatEMVField("26", gui + keyField);
 
             let payloadWithoutCRC =
@@ -2003,8 +1981,8 @@
                 document.getElementById('edit-mech-address').value = currentMechanic.address || '';
                 document.getElementById('edit-mech-hours').value = currentMechanic.hours || '';
                 document.getElementById('edit-mech-nightphone').value = currentMechanic.nightPhone || '';
-                document.getElementById('edit-mech-pix').value = currentMechanic.pixKey || '';
-                document.getElementById('withdraw-pix-key-input').value = currentMechanic.pixKey || '';
+                document.getElementById('edit-mech-pix').value = currentMechanic.pixKey || SYSTEM_PIX_CNPJ_DISPLAY;
+                document.getElementById('withdraw-pix-key-input').value = currentMechanic.pixKey || SYSTEM_PIX_CNPJ_DISPLAY;
                 document.getElementById('edit-mech-negotiable').checked = currentMechanic.negotiable || false;
                 document.getElementById('confirm-photo-quality-check').checked = Boolean(currentMechanic.photoConfirmed);
                 if(currentMechanic.shopPhoto) {
@@ -2208,7 +2186,7 @@
                     pricePerKm: (currentMechanic && currentMechanic.pricePerKm) ? currentMechanic.pricePerKm : "3.00",
                     phone: "(11) 99999-9999",
                     nightPhone: (currentMechanic && currentMechanic.nightPhone) ? currentMechanic.nightPhone : "(11) 98888-7777",
-                    pixKey: (currentMechanic && currentMechanic.pixKey) ? currentMechanic.pixKey : "70004251000120",
+                    pixKey: (currentMechanic && currentMechanic.pixKey) ? currentMechanic.pixKey : SYSTEM_PIX_CNPJ_DISPLAY,
                     address: (currentMechanic && currentMechanic.address) ? currentMechanic.address : "Itaquaquecetuba - SP",
                     hours: (currentMechanic && currentMechanic.hours) ? currentMechanic.hours : "08:00 às 18:00",
                     negotiable: true,
@@ -2313,7 +2291,7 @@
             currentMechanic.address = document.getElementById('edit-mech-address').value.trim();
             currentMechanic.hours = document.getElementById('edit-mech-hours').value.trim();
             currentMechanic.nightPhone = phoneVal;
-            currentMechanic.pixKey = document.getElementById('edit-mech-pix').value.trim() || "70004251000120";
+            currentMechanic.pixKey = document.getElementById('edit-mech-pix').value.trim() || SYSTEM_PIX_CNPJ_DISPLAY;
             currentMechanic.negotiable = document.getElementById('edit-mech-negotiable').checked;
             currentMechanic.photoConfirmed = true;
             currentMechanic.isVerified = true;
@@ -2570,7 +2548,7 @@
                 <p><b>Endereço:</b> ${pro.address || '--'}</p>
                 <p><b>Horário:</b> ${pro.hours || '--'}</p>
                 <p><b>Telefone / WhatsApp:</b> ${pro.nightPhone || pro.phone || '--'}</p>
-                <p><b>Chave Pix:</b> ${pro.pixKey || '--'}</p>
+                <p><b>Chave Pix:</b> ${pro.pixKey || SYSTEM_PIX_CNPJ_DISPLAY}</p>
                 <p><b>Preço por KM:</b> R$ ${pro.pricePerKm || '3.00'}</p>
                 <p><b>GPS:</b> ${pro.lat ? parseFloat(pro.lat).toFixed(6) : '--'}, ${pro.lng ? parseFloat(pro.lng).toFixed(6) : '--'}</p>
             `;
@@ -3629,13 +3607,10 @@
                 changeInput.value = "0.00";
             }
 
-            var rawPixKey = (currentMechanic && currentMechanic.pixKey) ? currentMechanic.pixKey.trim() : "70004251000120";
-            var pixNameToUse = (currentMechanic && currentMechanic.name) ? currentMechanic.name : "RESGATE 24 HORAS LTDA";
-
-            currentPixCopyPaste = generateValidPixPayload(rawPixKey, pixNameToUse, "SAO PAULO", closingOrderTotal);
+            currentPixCopyPaste = generateValidPixPayload("RESGATE 24 HORAS LTDA", "SAO PAULO", closingOrderTotal);
             renderPixQrCode(currentPixCopyPaste);
             document.getElementById('qr-valor-label').innerText = "Valor: " + formatBRL(closingOrderTotal);
-            document.getElementById('qr-pix-key-label').innerText = "Chave Pix: " + normalizePixKeyForBRCode(rawPixKey);
+            document.getElementById('qr-pix-key-label').innerText = "Chave Pix CNPJ: " + SYSTEM_PIX_CNPJ_DISPLAY;
 
             document.getElementById('modal-complete-service').classList.add('active');
         }
