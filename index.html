@@ -293,13 +293,13 @@
                         <span style="font-size: 10px; background: rgba(255,255,255,0.22); padding: 3px 9px; border-radius: 20px; font-weight:bold;"><i class="fa-solid fa-chart-column"></i> Ver Gráficos</span>
                     </div>
                     <div class="wallet-balance" id="admin-total-revenue">R$ 0,00</div>
-                    <p style="font-size: 11px; opacity: 0.95; font-weight:bold;">Taxa da plataforma acumulada (R$ 0,50/km dos serviços concluídos)</p>
+                    <p style="font-size: 11px; opacity: 0.95; font-weight:bold;">Taxa da plataforma acumulada (R$ 0,50/km; no mínimo de R$ 25,00, taxa proporcional de R$ 3,57)</p>
                     <div style="display:flex; gap:8px; margin-top:10px; flex-wrap:wrap; font-size:11px;">
                         <div style="flex:1; min-width:130px; background:rgba(255,255,255,0.18); border:1px solid rgba(255,255,255,0.45); border-radius:14px; padding:8px 10px;">
-                            <b>Total movimentado</b><br><span id="admin-moved-total">R$ 0,00</span><br><span style="opacity:0.85;">Cliente paga R$ 3,50/km</span>
+                            <b>Total movimentado</b><br><span id="admin-moved-total">R$ 0,00</span><br><span style="opacity:0.85;">Cliente paga R$ 3,50/km, com mínimo de R$ 25,00</span>
                         </div>
                         <div style="flex:1; min-width:130px; background:rgba(255,255,255,0.18); border:1px solid rgba(255,255,255,0.45); border-radius:14px; padding:8px 10px;">
-                            <b>Repasse aos mecânicos</b><br><span id="admin-mech-repasse">R$ 0,00</span><br><span style="opacity:0.85;">Mecânico ganha R$ 3,00/km</span>
+                            <b>Repasse aos mecânicos</b><br><span id="admin-mech-repasse">R$ 0,00</span><br><span style="opacity:0.85;">Mecânico fica com R$ 3,00/km (proporcional no mínimo)</span>
                         </div>
                     </div>
                     <p style="font-size: 11px; opacity: 0.9; margin-top:8px;">Toque aqui para abrir o gráfico de faturamento por meses e semanas • CNPJ 70.004.251/0001-20</p>
@@ -334,7 +334,7 @@
 
                 <div class="card">
                     <h2><span><i class="fa-solid fa-money-bill-transfer"></i> Solicitações de Resgate (Pix)</span></h2>
-                    <p style="font-size: 11px; color: #333; margin-bottom: 8px;">Veja quem pediu o resgate, o valor e copie a chave Pix para transferir facilmente. O mecânico ganha R$ 3,00/km na carteira e pede o saque aqui; a plataforma fica com a taxa de R$ 0,50/km paga pelo cliente.</p>
+                    <p style="font-size: 11px; color: #333; margin-bottom: 8px;">Veja quem pediu o resgate, o valor e copie a chave Pix para transferir facilmente. No Pix da plataforma, o mecânico recebe R$ 3,00/km na carteira e pede o saque aqui. No dinheiro vivo, ele recebe o total direto do cliente e só a taxa da plataforma (R$ 0,50/km; proporcional no mínimo de R$ 25,00) é debitada da carteira, podendo ficar negativa. A plataforma fica com essa taxa.</p>
                     <button type="button" class="btn-primary" style="background: rgba(22, 163, 74, 0.9); margin-top:0; margin-bottom:8px; padding:10px; font-size:12px;" onclick="enableAdminWithdrawNotifications()"><i class="fa-solid fa-bell"></i> Ativar notificações de pedido de saque</button>
                     <p id="admin-notif-status" style="font-size: 11px; color: #1e3a8a; font-weight:bold; margin-bottom: 8px;">Ative as notificações neste aparelho para ser avisado quando surgir um novo pedido de saque com o painel aberto.</p>
                     <div id="admin-withdraw-requests-list" style="max-height: 240px; overflow-y: auto;">
@@ -563,7 +563,7 @@
 
                     <div class="card" style="padding: 12px;">
                         <h2>
-                            <span><i class="fa-solid fa-map-location-dot"></i> Mecânicos & Oficinas (até 350 km)</span>
+                            <span><i class="fa-solid fa-map-location-dot"></i> Mecânicos & Oficinas (até 30 km)</span>
                         </h2>
                         <button class="refresh-map-btn" onclick="refreshClientMapAndShops()" title="Atualizar Mapa"><i class="fa-solid fa-rotate-right"></i></button>
 
@@ -583,14 +583,14 @@
 
                         <div class="thermometer-box" style="margin-bottom: 10px;">
                             <div class="thermometer-header">
-                                <span><i class="fa-solid fa-route"></i> Raio de Busca do Cliente: <span id="client-radius-value">350</span> km</span>
-                                <span id="client-radius-badge" class="thermometer-badge" style="background:#dc2626;">Até 350 km</span>
+                                <span><i class="fa-solid fa-route"></i> Raio de Busca do Cliente: <span id="client-radius-value">30</span> km</span>
+                                <span id="client-radius-badge" class="thermometer-badge" style="background:#dc2626;">Até 30 km</span>
                             </div>
-                            <input type="range" id="client-radius-slider" min="1" max="350" step="1" value="350" oninput="updateClientRadiusSelection(this.value)" style="width:100%; accent-color:#ea580c; cursor:pointer;">
+                            <input type="range" id="client-radius-slider" min="1" max="30" step="1" value="30" oninput="updateClientRadiusSelection(this.value)" style="width:100%; accent-color:#ea580c; cursor:pointer;">
                             <div class="thermometer-scale">
                                 <span>1 km</span>
-                                <span>175 km</span>
-                                <span>350 km (Máx)</span>
+                                <span>15 km</span>
+                                <span>30 km (Máx)</span>
                             </div>
                         </div>
 
@@ -664,6 +664,7 @@
                             <button type="button" class="option-btn" onclick="setPaymentMethod('cash', this)"><i class="fa-solid fa-money-bill-wave"></i> Dinheiro</button>
                         </div>
 
+                        <p style="font-size:11px; color:#374151; margin-top:6px;"><b>Valor:</b> R$ 3,50/km, com <b>mínimo de R$ 25,00</b> por atendimento. <b>Pix:</b> pago à plataforma. <b>Dinheiro:</b> pago direto ao mecânico.</p>
                         <div id="cash-troco-box" style="display: none; margin-top: 8px;">
                             <label style="color:#c2410c;">Valor em dinheiro que você vai entregar (ex: 50.00):</label>
                             <input type="number" step="0.01" id="client-cash-given-input" placeholder="Ex: 50.00">
@@ -728,7 +729,7 @@
                             </span>
                         </div>
                         <div class="wallet-balance" id="mech-wallet-balance">R$ 0,00</div>
-                        <p style="font-size: 11px; opacity: 0.9;">Toque em <b>Minha Carteira</b> para abrir o caminho de resgate do saldo. Pagamentos em dinheiro ou troco online ajustam o saldo (pode ficar negativo).</p>
+                        <p style="font-size: 11px; opacity: 0.9;">Toque em <b>Minha Carteira</b> para abrir o caminho de resgate do saldo. Pix da plataforma credita sua parte na carteira. Dinheiro vivo NÃO credita: você recebe direto do cliente e só a taxa da plataforma (e troco online, se houver) é debitada, podendo deixar o saldo negativo.</p>
 
                         <div id="wallet-withdraw-panel" class="wallet-withdraw-panel" onclick="event.stopPropagation()">
                             <div class="wallet-step-path">
@@ -767,7 +768,7 @@
 
                     <div class="card card-mech" style="padding: 12px;">
                         <h2>
-                            <span><i class="fa-solid fa-temperature-half"></i> Borracharias Abertas e Próximas (até 350 km)</span>
+                            <span><i class="fa-solid fa-temperature-half"></i> Borracharias Abertas e Próximas (até 30 km)</span>
                         </h2>
 
                         <div class="map-legend-bar">
@@ -778,17 +779,17 @@
 
                         <div class="thermometer-box">
                             <div class="thermometer-header">
-                                <span><i class="fa-solid fa-gauge-high"></i> Raio do Termômetro: <span id="mech-radius-value">350</span> km</span>
-                                <span id="mech-thermometer-badge" class="thermometer-badge" style="background:#dc2626;">Até 350 km</span>
+                                <span><i class="fa-solid fa-gauge-high"></i> Raio do Termômetro: <span id="mech-radius-value">30</span> km</span>
+                                <span id="mech-thermometer-badge" class="thermometer-badge" style="background:#dc2626;">Até 30 km</span>
                             </div>
-                            <input type="range" id="mech-radius-slider" min="1" max="350" step="1" value="350" oninput="updateMechanicRadiusThermometer(this.value)" style="width:100%; accent-color:#ea580c; cursor:pointer;">
+                            <input type="range" id="mech-radius-slider" min="1" max="30" step="1" value="30" oninput="updateMechanicRadiusThermometer(this.value)" style="width:100%; accent-color:#ea580c; cursor:pointer;">
                             <div class="thermometer-bar-wrap">
                                 <div id="mech-thermometer-fill" class="thermometer-bar-fill" style="width:100%; background:#dc2626;"></div>
                             </div>
                             <div class="thermometer-scale">
                                 <span>1 km (Perto)</span>
-                                <span>175 km (Médio)</span>
-                                <span>350 km (Máx)</span>
+                                <span>15 km (Médio)</span>
+                                <span>30 km (Máx)</span>
                             </div>
                         </div>
 
@@ -886,13 +887,14 @@
         <div id="modal-confirm" class="modal-overlay">
             <div class="modal-content">
                 <div class="modal-title"><i class="fa-solid fa-circle-check"></i> Confirmar Chamado</div>
-                <p style="font-size: 12px; color: #333; text-align: center; margin-bottom: 10px;">O valor exato será calculado automaticamente com base na distância do prestador que aceitar o chamado.</p>
+                <p style="font-size: 12px; color: #333; text-align: center; margin-bottom: 10px;">O valor exato será calculado automaticamente com base na distância do prestador que aceitar o chamado: R$ 3,50/km, com mínimo de R$ 25,00 por atendimento.</p>
 
                 <div class="mech-profile-box">
                     <p><b>Prestador Mais Próximo Detectado:</b> <span id="modal-nearest-name">Calculando...</span></p>
                     <p><b>Distância Automática via GPS:</b> <span id="modal-km-text">-- km</span></p>
-                    <p><b>Raio Selecionado:</b> <span id="modal-radius-text">350 km</span></p>
+                    <p><b>Raio Selecionado:</b> <span id="modal-radius-text">30 km</span></p>
                     <p><b>Pagamento Escolhido:</b> <span id="modal-pay-mode-text" style="text-transform:uppercase; font-weight:bold;">PIX</span></p>
+                    <p><b>Valor Estimado:</b> <span id="modal-price-text">R$ 25,00</span> <small>(R$ 3,50/km, mínimo de R$ 25,00)</small></p>
                 </div>
 
                 <div style="display: flex; gap: 8px; margin-top: 15px;">
@@ -977,11 +979,11 @@
                 </div>
 
                 <div id="mechanic-cash-change-section" class="cash-change-box" style="display:none;">
-                    <p style="font-weight:bold; color:#c2410c; margin-bottom:6px;"><i class="fa-solid fa-money-bill-transfer"></i> Pagamento em Dinheiro — Troco pela Plataforma</p>
+                    <p style="font-weight:bold; color:#c2410c; margin-bottom:6px;"><i class="fa-solid fa-money-bill-transfer"></i> Pagamento em Dinheiro Vivo — Recebido Direto do Cliente</p>
                     <label style="margin-top:4px;">Valor do Troco a Enviar Online ao Cliente (R$):</label>
                     <input type="number" step="0.01" min="0" id="mechanic-online-change-input" placeholder="Ex: 32.50" oninput="updateCashChangePreview()">
                     <p id="cash-change-balance-impact" style="font-size:11px; color:#b91c1c; font-weight:bold; margin-top:6px;">
-                        O valor do troco online será debitado do seu saldo (podendo deixar seu saldo negativo) e enviado ao cliente como troco online.
+                        Você já recebeu o total em dinheiro direto do cliente: nada será creditado na carteira. Só a taxa da plataforma e o troco online, se houver, serão debitados (podendo deixar seu saldo negativo).
                     </p>
                 </div>
 
@@ -1000,12 +1002,12 @@
                 <input type="text" id="review-comment-input" placeholder="Ex: Pagamento rápido, educado...">
 
                 <div id="closing-pix-box" style="margin-top: 10px; text-align: center;">
-                    <p style="font-size: 11px; color: #333; font-weight:bold;">QR Code Pix da Plataforma (pagamento do cliente, já inclui a taxa da plataforma de R$ 0,50/km):</p>
+                    <p style="font-size: 11px; color: #333; font-weight:bold;">QR Code Pix da Plataforma (cliente paga o total à plataforma; já inclui a taxa de R$ 0,50/km, proporcional no mínimo de R$ 25,00):</p>
                     <div style="background:#fff; padding:18px; border:1px solid #ddd; border-radius:16px; display:inline-block; margin-top:5px;">
                         <div id="qr-code-container" style="width:192px; height:192px; margin:0 auto; display:flex; align-items:center; justify-content:center; background:#ffffff;"></div>
                         <p style="font-size: 12px; color:#16a34a; font-weight:bold; margin-top:8px;" id="qr-valor-label">Valor: R$ 0,00</p>
                         <p style="font-size: 11px; color:#1e3a8a; font-weight:bold; margin-top:2px;" id="qr-pix-key-label">Chave Pix da plataforma (CNPJ): 70.004.251/0001-20</p>
-                        <p style="font-size: 11px; color:#374151; margin-top:2px;" id="qr-fee-label">Cliente paga R$ 3,50/km • Mecânico recebe R$ 3,00/km na carteira • Plataforma fica com R$ 0,50/km</p>
+                        <p style="font-size: 11px; color:#374151; margin-top:2px;" id="qr-fee-label">Pix da plataforma: cliente paga R$ 3,50/km (mínimo R$ 25,00) • Mecânico recebe R$ 3,00/km na carteira • Plataforma fica com R$ 0,50/km; no mínimo, divisão proporcional</p>
                         <p style="font-size: 11px; color:#dc2626; font-weight:bold; margin-top:2px;">RESGATE 24 HORAS LTDA</p>
                         <p style="font-size: 10px; color:#333;">CNPJ: 70.004.251/0001-20</p>
                     </div>
@@ -1119,8 +1121,44 @@
         var revenueChartInstance = null;
         var revenueChartMode = 'months';
 
-        var mechanicMaxRadiusKm = 350;
-        var clientMaxRadiusKm = 350;
+        var mechanicMaxRadiusKm = 30;
+        var clientMaxRadiusKm = 30;
+
+        // Modelo de preço (não alterar sem confirmar com o dono):
+        // cliente paga R$ 3,50/km, com mínimo de R$ 25,00 por atendimento.
+        // Divisão proporcional do total: mecânico 3,00/3,50 e plataforma 0,50/3,50.
+        // No mínimo de R$ 25,00: mecânico R$ 21,43 e plataforma R$ 3,57.
+        // Pix da plataforma: credita a parte do mecânico na carteira.
+        // Dinheiro vivo: cliente paga o total direto ao mecânico; NÃO credita a parte
+        // dele na carteira e debita só a taxa da plataforma (saldo pode ficar negativo).
+        var CLIENT_PRICE_PER_KM = 3.50;
+        var MECHANIC_PRICE_PER_KM = 3.00;
+        var PLATFORM_FEE_PER_KM = 0.50;
+        var MINIMUM_SERVICE_TOTAL = 25.00;
+        var DEFAULT_MAX_RADIUS_KM = 30;
+
+        function calculateServicePricing(distanceKm) {
+            var km = parseFloat(distanceKm || 0);
+            if (isNaN(km) || km < 0) km = 0;
+            var total = Math.max(MINIMUM_SERVICE_TOTAL, km * CLIENT_PRICE_PER_KM);
+            total = parseFloat(total.toFixed(2));
+            var platformFee = parseFloat((total * PLATFORM_FEE_PER_KM / CLIENT_PRICE_PER_KM).toFixed(2));
+            var mechanicPay = parseFloat((total - platformFee).toFixed(2));
+            return {
+                distanceKm: km,
+                clientTotal: total,
+                mechanicPay: mechanicPay,
+                platformFee: platformFee,
+                minimumApplied: (km * CLIENT_PRICE_PER_KM) < MINIMUM_SERVICE_TOTAL
+            };
+        }
+
+        function walletDeltaForPayment(payMode, pricing, onlineChange) {
+            var change = parseFloat(onlineChange || 0);
+            if (isNaN(change) || change < 0) change = 0;
+            if (payMode === 'cash') return parseFloat((-pricing.platformFee - change).toFixed(2));
+            return parseFloat(pricing.mechanicPay.toFixed(2));
+        }
         var knownOrderIds = new Set();
         var ordersListenerInitialized = false;
         var titleBlinkInterval = null;
@@ -1648,7 +1686,7 @@
         }
 
         function updateMechanicRadiusThermometer(val) {
-            var km = Math.min(350, Math.max(1, parseInt(val, 10) || 350));
+            var km = Math.min(30, Math.max(1, parseInt(val, 10) || 30));
             mechanicMaxRadiusKm = km;
             var sliderEl = document.getElementById('mech-radius-slider');
             if (sliderEl && parseInt(sliderEl.value, 10) !== km) {
@@ -1659,20 +1697,20 @@
             var fillEl = document.getElementById('mech-thermometer-fill');
 
             if (valEl) valEl.innerText = km;
-            var pct = ((km / 350) * 100).toFixed(1);
+            var pct = ((km / 30) * 100).toFixed(1);
             if (fillEl) fillEl.style.width = pct + "%";
 
             var color = "#16a34a";
             var label = "Perto";
-            if (km <= 50) {
+            if (km <= 10) {
                 color = "#16a34a";
                 label = "Frio • Perto";
-            } else if (km <= 200) {
+            } else if (km <= 20) {
                 color = "#d97706";
                 label = "Morno • Médio";
             } else {
                 color = "#dc2626";
-                label = "Quente • Até 350 km";
+                label = "Quente • Até 30 km";
             }
 
             if (fillEl) fillEl.style.backgroundColor = color;
@@ -1685,7 +1723,7 @@
         }
 
         function updateClientRadiusSelection(val) {
-            var km = Math.min(350, Math.max(1, parseInt(val, 10) || 350));
+            var km = Math.min(30, Math.max(1, parseInt(val, 10) || 30));
             clientMaxRadiusKm = km;
             var sliderEl = document.getElementById('client-radius-slider');
             if (sliderEl && parseInt(sliderEl.value, 10) !== km) {
@@ -1696,7 +1734,7 @@
             if (valEl) valEl.innerText = km;
             if (badgeEl) {
                 badgeEl.innerText = `Até ${km} km`;
-                badgeEl.style.backgroundColor = km <= 50 ? '#16a34a' : (km <= 200 ? '#d97706' : '#dc2626');
+                badgeEl.style.backgroundColor = km <= 10 ? '#16a34a' : (km <= 20 ? '#d97706' : '#dc2626');
             }
             loadClientShopsOnMap();
             renderClientLiveMechanicsOnMap();
@@ -1786,7 +1824,7 @@
                 return a._distanceKm - b._distanceKm;
             });
             if (matches.length === 0) {
-                listEl.innerHTML = `<p style="font-size:12px; color:#333;">Nenhuma borracharia cadastrada encontrada em até ${mechanicMaxRadiusKm} km. Ajuste o termômetro acima (até 350 km).</p>`;
+                listEl.innerHTML = `<p style="font-size:12px; color:#333;">Nenhuma borracharia cadastrada encontrada em até ${mechanicMaxRadiusKm} km. Ajuste o termômetro acima (até 30 km).</p>`;
                 return;
             }
             var html = '';
@@ -1956,7 +1994,7 @@
         function botReply(action) {
             var stream = document.getElementById('bot-chat-stream');
             if(!stream) return;
-            var text = (action === 'como') ? "O Resgate 24 Horas detecta via GPS a oficina mais próxima (até 350 km) e calcula o valor automaticamente. Você só paga ao concluir!" : "Você pode pagar via Pix (QR Code válido em todos os bancos) ou em dinheiro (com opção de receber troco online pela plataforma).";
+            var text = (action === 'como') ? "O Resgate 24 Horas detecta via GPS a oficina mais próxima (até 30 km) e calcula o valor automaticamente. Você só paga ao concluir!" : "Você paga R$ 3,50/km, com mínimo de R$ 25,00. No Pix, o pagamento vai à plataforma; em dinheiro, você paga direto ao mecânico (com opção de troco online).";
             stream.innerHTML += `<div class="bot-msg user">${action === 'como' ? 'Como funciona?' : 'Sobre o Pagamento'}</div>`;
             stream.innerHTML += `<div class="bot-msg">${text}</div>`;
             stream.scrollTop = stream.scrollHeight;
@@ -2520,8 +2558,8 @@
             loadDismissedOrdersForMechanic();
             registerBackgroundServiceWorker();
             syncNotificationPermissionUI();
-            updateMechanicRadiusThermometer(document.getElementById('mech-radius-slider').value || 350);
-            updateClientRadiusSelection(document.getElementById('client-radius-slider').value || 350);
+            updateMechanicRadiusThermometer(document.getElementById('mech-radius-slider').value || 30);
+            updateClientRadiusSelection(document.getElementById('client-radius-slider').value || 30);
 
             var savedUser = localStorage.getItem('resgate_user');
             if(savedUser) {
@@ -2950,9 +2988,10 @@
         function openAdminLoginModal() { document.getElementById('modal-admin-login').classList.add('active'); }
         function closeAdminLoginModal() { document.getElementById('modal-admin-login').classList.remove('active'); }
 
-        function verifyAdminLogin() {
+        async function sha256Hex(t){const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(t));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("");}
+        async function verifyAdminLogin() {
             var pass = document.getElementById('admin-login-pass').value.trim();
-            if (pass === "7847") {
+            if (await sha256Hex("resgate-admin-"+pass) === "ad676acbd3d9f2d3527facb120c42997fdf1008dc1294078c3564c45cfd09bf3") {
                 closeAdminLoginModal();
                 document.getElementById('screen-welcome').classList.remove('active');
                 document.getElementById('role-admin-dashboard').classList.add('active');
@@ -3178,9 +3217,10 @@
                     ordersArr.push(o);
                     if(o.status === 'completed') {
                         var kmDone = parseFloat(o.distanceKm || 0);
-                        totalMoved += parseFloat(o.clientTotal || (kmDone * 3.50) || 0);
-                        totalPlatformFee += parseFloat(o.platformFee || (kmDone * 0.50) || 0);
-                        totalMechRepasse += parseFloat(o.mechPay || (kmDone * 3.00) || 0);
+                        var fallbackPricing = calculateServicePricing(kmDone);
+                        totalMoved += parseFloat(o.clientTotal || fallbackPricing.clientTotal || 0);
+                        totalPlatformFee += parseFloat(o.platformFee || fallbackPricing.platformFee || 0);
+                        totalMechRepasse += parseFloat(o.mechPay || fallbackPricing.mechanicPay || 0);
                     }
                 });
                 cachedAllOrders = ordersArr;
@@ -4058,7 +4098,9 @@
             document.getElementById('modal-nearest-name').innerText = nearestProviderData.name;
             document.getElementById('modal-km-text').innerText = nearestProviderData.distanceKm + " km";
             document.getElementById('modal-radius-text').innerText = clientMaxRadiusKm + " km";
-            document.getElementById('modal-pay-mode-text').innerText = selectedPaymentMethod === 'cash' ? 'DINHEIRO' : 'PIX';
+            document.getElementById('modal-pay-mode-text').innerText = selectedPaymentMethod === 'cash' ? 'DINHEIRO (direto ao mecânico)' : 'PIX (à plataforma)';
+            var estimatedPricing = calculateServicePricing(nearestProviderData.distanceKm || 0);
+            document.getElementById('modal-price-text').innerText = formatBRL(estimatedPricing.clientTotal) + (estimatedPricing.minimumApplied ? ' (mínimo aplicado)' : '');
             document.getElementById('modal-confirm').classList.add('active');
         }
 
@@ -4099,9 +4141,10 @@
             var cashGiven = parseFloat(document.getElementById('client-cash-given-input').value || 0);
             var trocoInfo = document.getElementById('client-troco-input').value.trim() || (cashGiven > 0 ? ("Nota entregue: R$ " + cashGiven.toFixed(2)) : 'Sem troco');
             var autoKm = nearestProviderData.distanceKm || 5.0;
-            var autoTotal = autoKm * 3.50;
-            var autoMechGain = autoKm * 3.00;
-            var autoFee = autoKm * 0.50;
+            var autoPricing = calculateServicePricing(autoKm);
+            var autoTotal = autoPricing.clientTotal;
+            var autoMechGain = autoPricing.mechanicPay;
+            var autoFee = autoPricing.platformFee;
 
             navigator.geolocation.getCurrentPosition(function(pos) {
                 clientLat = pos.coords.latitude;
@@ -4451,8 +4494,10 @@
                 if (isAcceptedByMe) acceptedOrderForRoute = d;
 
                 var distKm = currentMechanic ? calculateDistanceKm(currentMechanic.lat, currentMechanic.lng, d.lat, d.lng) : (d.distanceKm || 5.0);
-                var mechGain = (distKm * 3.00).toFixed(2);
-                var clientTotal = (distKm * 3.50).toFixed(2);
+                var orderPricing = calculateServicePricing(distKm);
+                var mechGain = orderPricing.mechanicPay.toFixed(2);
+                var clientTotal = orderPricing.clientTotal.toFixed(2);
+                var platformFeeLabel = orderPricing.platformFee.toFixed(2);
                 var payLabel = d.paymentMode === 'cash' ? 'DINHEIRO' : 'PIX';
                 var extraTroco = (d.paymentMode === 'cash' && d.trocoDetails) ? `<br><b>Troco / Nota:</b> ${d.trocoDetails}` : '';
 
@@ -4467,7 +4512,7 @@
                             <small><b>Cliente:</b> ${d.clientName} (${d.clientPhone}) • <b>Local:</b> ${d.locationContext || 'Local'}</small><br>
                             <small><b>Referência:</b> ${d.reference || 'Não informada'}</small><br>
                             <small><b>Distância:</b> ${distKm} km • <b>Pagamento:</b> <b>${payLabel}</b>${extraTroco}</small><br>
-                            <small style="color:#16a34a; font-weight:bold;">Seu ganho: R$ ${mechGain} • Total Cliente: R$ ${clientTotal}</small>
+                            <small style="color:#16a34a; font-weight:bold;">${d.paymentMode === 'cash' ? `Você recebe em dinheiro do cliente: R$ ${clientTotal} • Taxa da plataforma debitada da carteira: R$ ${platformFeeLabel} (sem crédito na carteira)` : `Seu ganho na carteira (Pix da plataforma): R$ ${mechGain} • Total Cliente: R$ ${clientTotal} • Taxa da plataforma: R$ ${platformFeeLabel}`}${orderPricing.minimumApplied ? ' • Mínimo de R$ 25,00 aplicado' : ''}</small>
                         </div>
                         <div style="display:flex; flex-direction:column; align-items:flex-end; gap:4px;">
                             <button type="button" class="btn-dismiss-order-x" title="Ocultar chamado da tela" onclick="dismissOrderOnMechanicScreen('${d.id}')">&times;</button>
@@ -4545,9 +4590,10 @@
             }
             activeOrderId = orderId;
             var distKm = calculateDistanceKm(currentMechanic.lat, currentMechanic.lng, clientLatVal, clientLngVal);
-            var clientTotal = (distKm * 3.50).toFixed(2);
-            var mechGain = (distKm * 3.00).toFixed(2);
-            var platformFee = (distKm * 0.50).toFixed(2);
+            var acceptedPricing = calculateServicePricing(distKm);
+            var clientTotal = acceptedPricing.clientTotal.toFixed(2);
+            var mechGain = acceptedPricing.mechanicPay.toFixed(2);
+            var platformFee = acceptedPricing.platformFee.toFixed(2);
 
             rtdb.ref('resgate_orders/' + orderId).transaction(function(curr) {
                 if (!curr || curr.status !== 'in_custody') return;
@@ -4578,24 +4624,34 @@
         var closingOrderData = null;
 
         function openClosingModal(orderId, pin, total, mechGain, payMode, cashGivenStr, trocoDetails) {
+            var closingTotal = parseFloat(total || 0);
+            var closingMechGain = parseFloat(mechGain || 0);
+            var closingFee = parseFloat((closingTotal - closingMechGain).toFixed(2));
+            if (!(closingFee > 0)) {
+                closingFee = parseFloat((closingTotal * PLATFORM_FEE_PER_KM / CLIENT_PRICE_PER_KM).toFixed(2));
+                closingMechGain = parseFloat((closingTotal - closingFee).toFixed(2));
+            }
             closingOrderData = {
                 orderId: orderId,
                 pin: pin,
-                total: parseFloat(total || 0),
-                mechGain: parseFloat(mechGain || 0),
+                total: closingTotal,
+                mechGain: closingMechGain,
+                platformFee: closingFee,
                 payMode: payMode || 'pix',
                 cashGiven: parseFloat(cashGivenStr || 0),
                 trocoDetails: trocoDetails || ''
             };
 
-            document.getElementById('closing-pay-mode-label').innerText = (payMode === 'cash') ? 'DINHEIRO' : 'PIX';
+            document.getElementById('closing-pay-mode-label').innerText = (payMode === 'cash') ? 'DINHEIRO VIVO (direto ao mecânico)' : 'PIX (à plataforma)';
             document.getElementById('closing-service-val-label').innerText = formatBRL(closingOrderData.total);
 
             var cashLine = document.getElementById('closing-cash-details-line');
             var cashSection = document.getElementById('mechanic-cash-change-section');
             var changeInput = document.getElementById('mechanic-online-change-input');
 
+            var closingPixBox = document.getElementById('closing-pix-box');
             if (payMode === 'cash') {
+                if (closingPixBox) closingPixBox.style.display = 'none';
                 cashSection.style.display = 'block';
                 cashLine.style.display = 'block';
                 cashLine.innerHTML = `<b>Informação do Cliente:</b> ${trocoDetails || 'Pagamento em dinheiro'}`;
@@ -4605,6 +4661,7 @@
                 changeInput.value = suggested;
                 updateCashChangePreview();
             } else {
+                if (closingPixBox) closingPixBox.style.display = 'block';
                 cashSection.style.display = 'none';
                 cashLine.style.display = 'none';
                 changeInput.value = '';
@@ -4621,9 +4678,7 @@
             document.getElementById('qr-pix-key-label').innerText = "Chave Pix da plataforma (CNPJ): " + SYSTEM_PIX_CNPJ_DISPLAY;
             var feeLabelEl = document.getElementById('qr-fee-label');
             if (feeLabelEl) {
-                var feeVal = closingOrderData.total - closingOrderData.mechGain;
-                if (!(feeVal > 0)) feeVal = closingOrderData.total * 0.50 / 3.50;
-                feeLabelEl.innerText = "Cliente paga " + formatBRL(closingOrderData.total) + " à plataforma • Mecânico recebe " + formatBRL(closingOrderData.mechGain) + " na carteira (R$ 3,00/km) • Taxa da plataforma: " + formatBRL(feeVal) + " (R$ 0,50/km)";
+                feeLabelEl.innerText = "Pix da plataforma: cliente paga " + formatBRL(closingOrderData.total) + " à plataforma • Mecânico recebe " + formatBRL(closingOrderData.mechGain) + " na carteira • Taxa da plataforma: " + formatBRL(closingOrderData.platformFee) + " (R$ 3,50/km, mínimo R$ 25,00, divisão proporcional)";
             }
             document.getElementById('modal-complete-service').classList.add('active');
         }
@@ -4632,9 +4687,13 @@
             if (!closingOrderData) return;
             var onlineChange = parseFloat(document.getElementById('mechanic-online-change-input').value || 0);
             if (isNaN(onlineChange) || onlineChange < 0) onlineChange = 0;
-            var projectedBalance = currentWalletBalance + closingOrderData.mechGain - onlineChange;
+            var walletDelta = walletDeltaForPayment('cash', {
+                mechanicPay: closingOrderData.mechGain,
+                platformFee: closingOrderData.platformFee
+            }, onlineChange);
+            var projectedBalance = currentWalletBalance + walletDelta;
             var impactEl = document.getElementById('cash-change-balance-impact');
-            impactEl.innerText = `Troco online: ${formatBRL(onlineChange)} • Seu saldo após fechar ficará: ${formatBRL(projectedBalance)} (pode ficar negativo).`;
+            impactEl.innerText = `Dinheiro vivo: você recebe ${formatBRL(closingOrderData.total)} direto do cliente e NÃO recebe crédito na carteira. Débito da taxa da plataforma: ${formatBRL(closingOrderData.platformFee)} • Troco online: ${formatBRL(onlineChange)} • Movimentação na carteira: ${formatBRL(walletDelta)} • Saldo após fechar: ${formatBRL(projectedBalance)} (pode ficar negativo = dívida).`;
         }
 
         function closeClosingModal() { document.getElementById('modal-complete-service').classList.remove('active'); }
@@ -4655,13 +4714,25 @@
                 if (isNaN(onlineChangeToSend) || onlineChangeToSend < 0) onlineChangeToSend = 0;
             }
 
-            var netDelta = closingOrderData.mechGain - onlineChangeToSend;
+            var netDelta = walletDeltaForPayment(closingOrderData.payMode, {
+                mechanicPay: closingOrderData.mechGain,
+                platformFee: closingOrderData.platformFee
+            }, onlineChangeToSend);
 
+            var completedPayMode = closingOrderData.payMode;
+            var completedTotal = closingOrderData.total;
+            var completedMechPay = closingOrderData.mechGain;
+            var completedPlatformFee = closingOrderData.platformFee;
             rtdb.ref('resgate_orders/' + closingOrderData.orderId).update({
                 status: 'completed',
                 completedAt: Date.now(),
+                clientTotal: completedTotal.toFixed(2),
+                mechPay: completedMechPay.toFixed(2),
+                platformFee: completedPlatformFee.toFixed(2),
+                cashReceivedByMechanic: completedPayMode === 'cash' ? completedTotal.toFixed(2) : '0.00',
                 onlineChangeSent: onlineChangeToSend.toFixed(2),
-                netCredited: netDelta.toFixed(2)
+                netCredited: netDelta.toFixed(2),
+                walletDelta: netDelta.toFixed(2)
             }).then(() => {
                 rtdb.ref('resgate_wallets/' + currentMechanic.id).transaction((curr) => {
                     var currentVal = parseFloat(curr || 0);
@@ -4679,7 +4750,11 @@
                 activeOrderId = null;
                 closingOrderData = null;
                 closeClosingModal();
-                alert(`✅ Serviço concluído! Movimentação na carteira: ${formatBRL(netDelta)}.`);
+                if (completedPayMode === 'cash') {
+                    alert(`✅ Serviço concluído! Dinheiro vivo recebido direto do cliente: ${formatBRL(completedTotal)}. Sem crédito na carteira; débito da taxa da plataforma${onlineChangeToSend > 0 ? ' e do troco online' : ''}: ${formatBRL(netDelta)}.`);
+                } else {
+                    alert(`✅ Serviço concluído! Pix da plataforma: crédito na carteira de ${formatBRL(netDelta)} (taxa da plataforma de ${formatBRL(completedPlatformFee)} já separada).`);
+                }
             });
         }
     </script>
