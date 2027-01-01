@@ -370,14 +370,16 @@
                 </div>
 
                 <div class="card">
-                    <h2><i class="fa-solid fa-store"></i> Cadastrar Oficina / Borracharia Manualmente</h2>
+                    <h2><i class="fa-solid fa-store"></i> Cadastrar Loja / Oficina / Borracharia Manualmente</h2>
                     <form onsubmit="adminRegisterShop(event)">
                         <label>Nome do Estabelecimento:</label>
                         <input type="text" id="adm-shop-name" placeholder="Ex: Borracharia Central" required>
                         <label>Tipo:</label>
                         <select id="adm-shop-type">
                             <option value="Borracharia">Borracharia</option>
-                            <option value="Oficina Mecânica">Oficina Mecânica</option>
+                            <option value="Oficina de Moto">Oficina de Moto</option>
+                            <option value="Autopeças">Autopeças</option>
+                            <option value="Mecânica de Carro">Mecânica de Carro</option>
                             <option value="Auto Socorro / Guincho">Auto Socorro / Guincho</option>
                         </select>
                         <label>Endereço Completo:</label>
@@ -450,7 +452,9 @@
                     <label>Tipo:</label>
                     <select id="edit-shop-type">
                         <option value="Borracharia">Borracharia</option>
-                        <option value="Oficina Mecânica">Oficina Mecânica</option>
+                        <option value="Oficina de Moto">Oficina de Moto</option>
+                        <option value="Autopeças">Autopeças</option>
+                        <option value="Mecânica de Carro">Mecânica de Carro</option>
                         <option value="Auto Socorro / Guincho">Auto Socorro / Guincho</option>
                     </select>
                     <label>Endereço Completo:</label>
@@ -562,6 +566,13 @@
                             <span><i class="fa-solid fa-map-location-dot"></i> Mecânicos & Oficinas (até 350 km)</span>
                         </h2>
                         <button class="refresh-map-btn" onclick="refreshClientMapAndShops()" title="Atualizar Mapa"><i class="fa-solid fa-rotate-right"></i></button>
+
+                        <label style="margin-top:8px;">Você está de carro ou de moto?</label>
+                        <div class="options-grid" id="client-vehicle-selector">
+                            <button type="button" class="option-btn active" data-vehicle="Moto" onclick="setClientVehicle('Moto')"><i class="fa-solid fa-motorcycle"></i> Estou de Moto</button>
+                            <button type="button" class="option-btn" data-vehicle="Carro" onclick="setClientVehicle('Carro')"><i class="fa-solid fa-car"></i> Estou de Carro</button>
+                        </div>
+                        <p id="client-vehicle-filter-hint" style="font-size:11px; color:#333; margin:6px 0 8px;">Mostrando oficinas de moto e borracharias próximas. Mecânicos e guinchos online continuam aparecendo.</p>
 
                         <div class="map-legend-bar">
                             <span class="map-legend-item"><span class="legend-dot" style="background:#2563eb;"></span> Você</span>
@@ -1090,6 +1101,12 @@
         var cachedClientShopsArr = [];
         var mechTireShopsListenerOn = false;
         var liveMechanicsListenerOn = false;
+        var clientOrdersListenerOn = false;
+        var mechOrdersListenerOn = false;
+        var walletListenerMechId = null;
+        var withdrawHistoryListenerMechId = null;
+        var adminDataListenerOn = false;
+        var lastPresencePublish = null;
         var shopMarkers = [];
         var activeSelectedShop = null;
         var selectedAccountToEditKey = null;
@@ -1152,6 +1169,67 @@
             return String(val || '').trim().toLowerCase();
         }
 
+        // Categorias de loja p/ filtro Carro x Moto. Tipos antigos sao mapeados:
+        // "Oficina Mecanica" -> mecanica de carro; "Auto Socorro / Guincho" -> guincho
+        // (aparece p/ os dois); tipo desconhecido/vazio -> geral (aparece p/ os dois,
+        // para nao esconder cadastro existente).
+        function normalizeCategoryText(val) {
+            return String(val || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+        }
+
+        function getShopCategories(shop) {
+            var text = normalizeCategoryText([shop && shop.type, shop && shop.specialty].filter(Boolean).join(' '));
+            if (!text) text = normalizeCategoryText(shop && shop.name);
+            var cats = [];
+            if (text.includes('borrach')) cats.push('borracharia');
+            if (text.includes('autopeca') || text.includes('auto peca') || text.includes('pecas')) cats.push('autopecas');
+            if (text.includes('moto')) cats.push('oficina_moto');
+            if (text.includes('guincho') || text.includes('auto socorro')) cats.push('guincho');
+            if (text.includes('mecanica') || text.includes('oficina')) {
+                if (!cats.includes('oficina_moto')) cats.push('mecanica_carro');
+            }
+            if (cats.length === 0) cats.push('geral');
+            return cats;
+        }
+
+        function shopMatchesClientVehicle(shop) {
+            var cats = getShopCategories(shop);
+            if (cats.includes('geral') || cats.includes('guincho') || cats.includes('borracharia')) return true;
+            if (selectedVehicleType === 'Moto') return cats.includes('oficina_moto');
+            // Carro (e Caminhao, que usa a mesma lista): autopecas + mecanica de carro + borracharia
+            return cats.includes('autopecas') || cats.includes('mecanica_carro');
+        }
+
+        function syncVehicleSelectionUI() {
+            document.querySelectorAll('#client-vehicle-selector .option-btn').forEach(function(b) {
+                b.classList.toggle('active', b.dataset.vehicle === selectedVehicleType);
+            });
+            document.querySelectorAll('#vehicle-type .option-btn').forEach(function(b) {
+                b.classList.toggle('active', b.textContent.trim().endsWith(selectedVehicleType));
+            });
+            var hint = document.getElementById('client-vehicle-filter-hint');
+            if (hint) {
+                hint.textContent = (selectedVehicleType === 'Moto')
+                    ? 'Mostrando oficinas de moto e borracharias próximas. Mecânicos e guinchos online continuam aparecendo.'
+                    : 'Mostrando autopeças, mecânicas de carro e borracharias próximas. Mecânicos e guinchos online continuam aparecendo.';
+            }
+        }
+
+        function setClientVehicle(type) {
+            selectedVehicleType = (type === 'Carro') ? 'Carro' : 'Moto';
+            try { localStorage.setItem('resgate_client_vehicle', selectedVehicleType); } catch (e) {}
+            syncVehicleSelectionUI();
+            if (clientShopsListenerOn) renderClientShopsList();
+        }
+
+        function restoreSavedClientVehicle() {
+            try {
+                var saved = localStorage.getItem('resgate_client_vehicle');
+                if (saved === 'Carro' || saved === 'Moto') selectedVehicleType = saved;
+            } catch (e) {}
+            syncVehicleSelectionUI();
+        }
+
         function escapeHtml(val) {
             return String(val == null ? '' : val)
                 .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
@@ -1165,6 +1243,49 @@
                 el.src = './logo-192.png';
             }
         }, true);
+
+
+        // Economia de Firebase: foto de celular sem compressao tem varios MB e e
+        // rebaixada por todo mundo a cada mudanca de lista. Redimensiona p/ 800px JPEG 0.7.
+        function compressImageFile(file, callback) {
+            var reader = new FileReader();
+            reader.onload = function(e) {
+                var original = e.target.result;
+                try {
+                    var img = new Image();
+                    img.onload = function() {
+                        try {
+                            var maxSide = 800;
+                            var w = img.naturalWidth || img.width;
+                            var h = img.naturalHeight || img.height;
+                            if (!w || !h) { callback(original); return; }
+                            var scale = Math.min(1, maxSide / Math.max(w, h));
+                            var canvas = document.createElement('canvas');
+                            canvas.width = Math.max(1, Math.round(w * scale));
+                            canvas.height = Math.max(1, Math.round(h * scale));
+                            var ctx = canvas.getContext('2d');
+                            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+                            var compressed = canvas.toDataURL('image/jpeg', 0.7);
+                            callback(compressed || original);
+                        } catch (err) { callback(original); }
+                    };
+                    img.onerror = function() { callback(original); };
+                    img.src = original;
+                } catch (err) { callback(original); }
+            };
+            reader.onerror = function() { callback(null); };
+            reader.readAsDataURL(file);
+        }
+
+        function distanceMeters(lat1, lon1, lat2, lon2) {
+            var R = 6371000;
+            var dLat = (lat2 - lat1) * Math.PI / 180;
+            var dLon = (lon2 - lon1) * Math.PI / 180;
+            var a = Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+                    Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) *
+                    Math.sin(dLon / 2) * Math.sin(dLon / 2);
+            return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+        }
 
         function isShopOpenNow(hoursText) {
             var h = normalizeText(hoursText);
@@ -1868,21 +1989,20 @@
         function handleWinchPrecheckFile(event, kind) {
             var file = event.target.files[0];
             if (!file) return;
-            var reader = new FileReader();
-            reader.onload = function(e) {
+            compressImageFile(file, function(dataUrl) {
+                if (!dataUrl) return;
                 if (kind === 'vehicle') {
-                    winchPrecheckVehiclePhoto = e.target.result;
+                    winchPrecheckVehiclePhoto = dataUrl;
                     var vPrev = document.getElementById('winch-vehicle-photo-preview');
-                    vPrev.src = e.target.result;
+                    vPrev.src = dataUrl;
                     vPrev.style.display = 'block';
                 } else {
-                    winchPrecheckDocPhoto = e.target.result;
+                    winchPrecheckDocPhoto = dataUrl;
                     var dPrev = document.getElementById('winch-doc-photo-preview');
-                    dPrev.src = e.target.result;
+                    dPrev.src = dataUrl;
                     dPrev.style.display = 'block';
                 }
-            };
-            reader.readAsDataURL(file);
+            });
         }
 
         function confirmWinchPreCheckAndLogin() {
@@ -1980,6 +2100,9 @@
         function loadWithdrawHistory() {
             var box = document.getElementById('withdraw-history-box');
             if (!box || !currentMechanic || !currentMechanic.id) return;
+            if (withdrawHistoryListenerMechId === currentMechanic.id) return;
+            if (withdrawHistoryListenerMechId) rtdb.ref('resgate_withdraw_requests/' + withdrawHistoryListenerMechId).off();
+            withdrawHistoryListenerMechId = currentMechanic.id;
             rtdb.ref('resgate_withdraw_requests/' + currentMechanic.id).limitToLast(4).on('value', (snap) => {
                 if (!snap.exists()) {
                     box.innerHTML = '';
@@ -2233,6 +2356,8 @@
         }
 
         function listenClientOrdersHistory() {
+            if (clientOrdersListenerOn) { renderClientOrdersSection(); syncClientOrdersState(cachedAllOrders); return; }
+            clientOrdersListenerOn = true;
             rtdb.ref('resgate_orders').on('value', function(snap) {
                 var arr = [];
                 if (snap.exists()) {
@@ -2263,7 +2388,7 @@
             Object.keys(cachedLiveMechanicsMap).forEach(function(mid) {
                 var m = cachedLiveMechanicsMap[mid];
                 if (!m || !m.online || !m.lat || !m.lng) return;
-                if (m.lastSeen && (Date.now() - Number(m.lastSeen) > 90000)) return;
+                if (m.lastSeen && (Date.now() - Number(m.lastSeen) > 150000)) return;
                 var latNum = parseFloat(m.lat);
                 var lngNum = parseFloat(m.lng);
                 if (isNaN(latNum) || isNaN(lngNum)) return;
@@ -2390,6 +2515,7 @@
         }
 
         window.onload = function() {
+            restoreSavedClientVehicle();
             getOrCreateClientSessionId();
             loadDismissedOrdersForMechanic();
             registerBackgroundServiceWorker();
@@ -2543,8 +2669,11 @@
 
         function setVehicleType(type, element) {
             selectedVehicleType = type;
-            document.querySelectorAll('#vehicle-type .option-btn').forEach(b => b.classList.remove('active'));
-            element.classList.add('active');
+            if (type === 'Carro' || type === 'Moto') {
+                try { localStorage.setItem('resgate_client_vehicle', type); } catch (e) {}
+            }
+            syncVehicleSelectionUI();
+            if (clientShopsListenerOn) renderClientShopsList();
         }
 
         function setProblemType(type, element) {
@@ -2576,33 +2705,31 @@
         function handleClientSelfieUpload(event) {
             var file = event.target.files[0];
             if(file) {
-                var reader = new FileReader();
-                reader.onload = function(e) {
+                compressImageFile(file, function(dataUrl) {
+                    if (!dataUrl) return;
                     if(!currentUser) currentUser = {};
-                    currentUser.selfie = e.target.result;
+                    currentUser.selfie = dataUrl;
                     var prev = document.getElementById('client-selfie-preview');
-                    prev.src = e.target.result;
+                    prev.src = dataUrl;
                     prev.style.display = 'block';
                     persistClientRegistryRecord(currentUser);
                     alert("📸 Foto do cliente carregada e salva!");
-                };
-                reader.readAsDataURL(file);
+                });
             }
         }
 
         function handleMechPhotoUpload(event) {
             var file = event.target.files[0];
             if(file) {
-                var reader = new FileReader();
-                reader.onload = function(e) {
+                compressImageFile(file, function(dataUrl) {
+                    if (!dataUrl) return;
                     if(!currentMechanic) currentMechanic = {};
-                    currentMechanic.shopPhoto = e.target.result;
+                    currentMechanic.shopPhoto = dataUrl;
                     var prev = document.getElementById('mech-photo-preview');
-                    prev.src = e.target.result;
+                    prev.src = dataUrl;
                     prev.style.display = 'block';
                     alert("📸 Foto bonita e iluminada da oficina, moto ou guincho carregada com sucesso!");
-                };
-                reader.readAsDataURL(file);
+                });
             }
         }
 
@@ -3039,6 +3166,8 @@
 
         function loadAdminData() {
             setupAdminWithdrawNotifications();
+            if (adminDataListenerOn) { renderAdminOpenOrders(); renderAdminClientsAndRegistrations(); return; }
+            adminDataListenerOn = true;
             rtdb.ref('resgate_orders').on('value', (snap) => {
                 var totalMoved = 0;
                 var totalPlatformFee = 0;
@@ -3384,7 +3513,9 @@
             if (!s) return;
             document.getElementById('edit-shop-id').value = shopId;
             document.getElementById('edit-shop-name').value = s.name || '';
-            document.getElementById('edit-shop-type').value = s.type || 'Oficina Mecânica';
+            var editType = s.type || 'Mecânica de Carro';
+            if (normalizeCategoryText(editType).includes('oficina mecanica')) editType = 'Mecânica de Carro';
+            document.getElementById('edit-shop-type').value = editType;
             document.getElementById('edit-shop-addr').value = s.address || '';
             document.getElementById('edit-shop-phone').value = s.phone || '';
             document.getElementById('edit-shop-hours').value = s.hours || '';
@@ -3601,6 +3732,9 @@
 
         function loadMechanicWallet() {
             if(!currentMechanic) return;
+            if (walletListenerMechId === currentMechanic.id) return;
+            if (walletListenerMechId) rtdb.ref('resgate_wallets/' + walletListenerMechId).off();
+            walletListenerMechId = currentMechanic.id;
             rtdb.ref('resgate_wallets/' + currentMechanic.id).on('value', (snap) => {
                 var bal = parseFloat(snap.val() || 0);
                 currentWalletBalance = bal;
@@ -3769,21 +3903,24 @@
             shopMarkers.forEach(m => { if (mapClient) mapClient.removeLayer(m); });
             shopMarkers = [];
             var combinedProviders = [];
+            var filteredShopCount = 0;
             cachedClientShopsArr.forEach((s) => {
+                if (!shopMatchesClientVehicle(s)) return;
                 var dist = calculateDistanceKm(clientLat, clientLng, s.lat, s.lng);
                 if (dist <= clientMaxRadiusKm) {
+                    filteredShopCount++;
                     var copy = Object.assign({}, s);
                     copy._distanceKm = dist;
                     copy._isOnlineMech = false;
                     combinedProviders.push(copy);
                 }
             });
-            rtdb.ref('resgate_mechanics').once('value', (mechSnap) => {
-                if (mechSnap.exists()) {
-                    mechSnap.forEach((child) => {
-                        var m = child.val();
-                        m.id = m.id || child.key;
-                        var fresh = !m.lastSeen || (Date.now() - Number(m.lastSeen) <= 90000);
+            var renderWithMechanics = function(mechEntries) {
+                if (mechEntries) {
+                    mechEntries.forEach((entry) => {
+                        var m = Object.assign({}, entry.val);
+                        m.id = m.id || entry.key;
+                        var fresh = !m.lastSeen || (Date.now() - Number(m.lastSeen) <= 150000);
                         if (m.online && fresh && m.lat && m.lng && m.isVerified) {
                             var distM = calculateDistanceKm(clientLat, clientLng, m.lat, m.lng);
                             if (distM <= clientMaxRadiusKm) {
@@ -3850,8 +3987,23 @@
                         <div style="margin-top:4px; color:#333;">📍 ${escapeHtml(p.address || 'Região')} | 📞 ${escapeHtml(p.nightPhone || p.phone || '--')}</div>
                     </div>`;
                 });
-                listContainer.innerHTML = html || `<p style="font-size:12px; color:#111;">Nenhuma oficina encontrada no raio de até ${clientMaxRadiusKm} km.</p>`;
-            });
+                var emptyCategoryMsg = (selectedVehicleType === 'Moto')
+                    ? 'Nenhuma oficina de moto ou borracharia encontrada por perto ainda. Você ainda pode solicitar o socorro abaixo que os mecânicos online são avisados. 🏍️'
+                    : 'Nenhuma autopeças, mecânica de carro ou borracharia encontrada por perto ainda. Você ainda pode solicitar o socorro abaixo que os mecânicos online são avisados. 🚗';
+                if (filteredShopCount === 0 && html) {
+                    html = `<p style="font-size:12px; color:#111; margin-bottom:6px;">${emptyCategoryMsg}</p>` + html;
+                }
+                listContainer.innerHTML = html || `<p style="font-size:12px; color:#111;">${emptyCategoryMsg}</p>`;
+            };
+            if (liveMechanicsListenerOn) {
+                renderWithMechanics(Object.keys(cachedLiveMechanicsMap).map(function(k) { return { key: k, val: cachedLiveMechanicsMap[k] }; }));
+            } else {
+                rtdb.ref('resgate_mechanics').once('value', (mechSnap) => {
+                    var entries = [];
+                    if (mechSnap.exists()) mechSnap.forEach((child) => { entries.push({ key: child.key, val: child.val() }); });
+                    renderWithMechanics(entries);
+                });
+            }
         }
 
         function openShopDetails(shop) {
@@ -4178,7 +4330,7 @@
                         lastSeen: firebase.database.ServerValue.TIMESTAMP
                     });
                 }
-            }, 20000);
+            }, 60000);
         }
 
         function stopMechanicHeartbeat() {
@@ -4242,6 +4394,7 @@
             }
             // Posicao imediata ao ficar online (estilo 99), antes do watch
             navigator.geolocation.getCurrentPosition(function(pos) {
+                lastPresencePublish = { lat: pos.coords.latitude, lng: pos.coords.longitude, time: Date.now() };
                 publishMechanicPresence(pos.coords.latitude, pos.coords.longitude);
                 loadMechanicTireShopsWithinRadius();
                 renderMechanicBlueTireShopPins();
@@ -4250,9 +4403,19 @@
             }, { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 });
             if (watchPosId) navigator.geolocation.clearWatch(watchPosId);
             watchPosId = navigator.geolocation.watchPosition(function(pos) {
-                publishMechanicPresence(pos.coords.latitude, pos.coords.longitude);
-                loadMechanicTireShopsWithinRadius();
-                renderMechanicBlueTireShopPins();
+                var lat = pos.coords.latitude, lng = pos.coords.longitude;
+                if (currentMechanic) { currentMechanic.lat = lat; currentMechanic.lng = lng; }
+                if (mapMechanic && mechSelfMarker) mechSelfMarker.setLatLng([lat, lng]);
+                var nowMs = Date.now();
+                var minMeters = activeOrderId ? 15 : 30;
+                var minMs = activeOrderId ? 8000 : 12000;
+                var moved = lastPresencePublish ? distanceMeters(lastPresencePublish.lat, lastPresencePublish.lng, lat, lng) : Infinity;
+                if (!lastPresencePublish || moved >= minMeters || (nowMs - lastPresencePublish.time) >= minMs) {
+                    lastPresencePublish = { lat: lat, lng: lng, time: nowMs };
+                    publishMechanicPresence(lat, lng);
+                    loadMechanicTireShopsWithinRadius();
+                    renderMechanicBlueTireShopPins();
+                }
             }, null, { enableHighAccuracy: true, maximumAge: 5000 });
         }
 
@@ -4343,6 +4506,8 @@
         }
 
         function listenLiveOrders() {
+            if (mechOrdersListenerOn) { renderMechanicOrdersAndMapPins(cachedAllOrders); renderMechanicCompletedOrders(); return; }
+            mechOrdersListenerOn = true;
             rtdb.ref('resgate_orders').on('value', (snap) => {
                 var currentOpenIds = new Set();
                 var ordersList = [];
