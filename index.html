@@ -1220,8 +1220,7 @@
         }
 
         function getShopCategories(shop) {
-            var text = normalizeCategoryText([shop && shop.type, shop && shop.specialty].filter(Boolean).join(' '));
-            if (!text) text = normalizeCategoryText(shop && shop.name);
+            var text = normalizeCategoryText([shop && shop.type, shop && shop.specialty, shop && shop.name].filter(Boolean).join(' '));
             var cats = [];
             if (text.includes('borrach')) cats.push('borracharia');
             if (text.includes('autopeca') || text.includes('auto peca') || text.includes('pecas')) cats.push('autopecas');
@@ -1239,6 +1238,7 @@
             if (cats.includes('geral') || cats.includes('guincho') || cats.includes('borracharia')) return true;
             if (selectedVehicleType === 'Moto') return cats.includes('oficina_moto');
             // Carro (e Caminhao, que usa a mesma lista): autopecas + mecanica de carro + borracharia
+            if (cats.includes('oficina_moto') && !cats.includes('mecanica_carro')) return false;
             return cats.includes('autopecas') || cats.includes('mecanica_carro');
         }
 
