@@ -577,6 +577,12 @@
                             <button type="button" class="option-btn" data-vehicle="Carro" onclick="setClientVehicle('Carro')"><i class="fa-solid fa-car"></i> Estou de Carro</button>
                         </div>
                         <p id="client-vehicle-filter-hint" style="font-size:11px; color:#333; margin:6px 0 8px;">Mostrando oficinas de moto e borracharias próximas. Mecânicos e guinchos online continuam aparecendo.</p>
+                        <label style="margin-top:8px;">Cidade das lojas:</label>
+                        <div class="options-grid-3" id="client-city-selector">
+                            <button type="button" class="option-btn active" data-city="Todas" onclick="setClientShopCity('Todas')">Todas</button>
+                            <button type="button" class="option-btn" data-city="Itaquaquecetuba" onclick="setClientShopCity('Itaquaquecetuba')">Itaquá</button>
+                            <button type="button" class="option-btn" data-city="Americana" onclick="setClientShopCity('Americana')">Americana-SP</button>
+                        </div>
 
                         <div class="map-legend-bar">
                             <span class="map-legend-item"><span class="legend-dot" style="background:#2563eb;"></span> Você</span>
@@ -1233,6 +1239,81 @@
             return cats;
         }
 
+
+        // Americana-SP (interior): lojas reais pesquisadas em 02/01/2027
+        // (detalhe/fontes em lojas-americana-sp.md). Seed no codigo mesclada
+        // as lojas do Firebase sem duplicar; cadastro do admin tem prioridade.
+        // Sem preco/Pix inventado; horario "Nao informado" onde a fonte nao mostra.
+        var AMERICANA_SHOPS = [
+            { id:'americana-guga-motos', name:"Guga Motos", type:"Oficina de Moto", specialty:"Oficina de Moto", city:'Americana - SP', address:"Rua Nove de Julho, 570 - Jardim São Domingos, Americana - SP", phone:"(19) 3461-6106", hours:"Seg a Sex 08:00 às 18:00; Sáb 08:00 às 13:00", lat:-22.73404, lng:-47.3364, pixKey:'', negotiable:false },
+            { id:'americana-sm-motos', name:"SM Motos", type:"Oficina de Moto", specialty:"Oficina de Moto", city:'Americana - SP', address:"Av. Prefeito Abdo Najar, 1055 - Vila Galo, Americana - SP", phone:"(19) 98353-5731", hours:"Seg a Sex 08:00 às 18:00; Sáb 08:00 às 12:00", lat:-22.75424, lng:-47.32559, pixKey:'', negotiable:false },
+            { id:'americana-nc-moto-pecas', name:"NC Moto Peças", type:"Oficina de Moto", specialty:"Oficina de Moto", city:'Americana - SP', address:"Av. 9 de Julho, 1318 - São Domingos, Americana - SP", phone:"(19) 99727-4326", hours:"Seg a Sex 08:00 às 18:00; Sáb 08:00 às 12:00", lat:-22.73009, lng:-47.34017, pixKey:'', negotiable:false },
+            { id:'americana-patrick-motos', name:"Patrick Motos", type:"Oficina de Moto", specialty:"Oficina de Moto", city:'Americana - SP', address:"R. Sucesso, 474 - Jardim Boer I, Americana - SP", phone:"(19) 99469-0918", hours:"Não informado", lat:-22.73682, lng:-47.28805, pixKey:'', negotiable:false },
+            { id:'americana-marquinho-motos', name:"Marquinho Motos", type:"Oficina de Moto", specialty:"Oficina de Moto", city:'Americana - SP', address:"Av. 9 de Julho, 965 - Jardim São Domingos, Americana - SP", phone:"(19) 97414-6585", hours:"Não informado", lat:-22.73312, lng:-47.33962, pixKey:'', negotiable:false },
+            { id:'americana-ag-motos', name:"AG Motos", type:"Oficina de Moto", specialty:"Oficina de Moto", city:'Americana - SP', address:"Av. 9 de Julho, 919 - Jardim São Domingos, Americana - SP", phone:"(19) 3461-7335", hours:"Seg a Sex 08:00 às 18:00; Sáb 08:00 às 12:00", lat:-22.73353, lng:-47.3393, pixKey:'', negotiable:false },
+            { id:'americana-hobby-motos', name:"Hobby Motos", type:"Oficina de Moto", specialty:"Oficina de Moto", city:'Americana - SP', address:"Rua Vital Brasil, 635 - Jardim Girassol, Americana - SP", phone:"(19) 3462-4762", hours:"Seg a Sex 07:30 às 18:00; Sáb 07:30 às 12:00", lat:-22.7437, lng:-47.34116, pixKey:'', negotiable:false },
+            { id:'americana-capitao-motos', name:"Capitão Motos", type:"Oficina de Moto", specialty:"Oficina de Moto", city:'Americana - SP', address:"Rua Maranhão, 2660 - Vila Praia Azul, Americana - SP", phone:"(19) 98979-1171", hours:"Seg a Sex 08:00 às 18:00; Sáb 08:00 às 12:00", lat:-22.75098, lng:-47.25264, pixKey:'', negotiable:false },
+            { id:'americana-peixe-motos', name:"Peixe Motos Peças Usadas", type:"Oficina de Moto", specialty:"Oficina de Moto", city:'Americana - SP', address:"Av. São Jerônimo, 1616, Americana - SP", phone:"(19) 98944-5438", hours:"Seg a Sex 08:00 às 18:00; Sáb 08:00 às 12:00", lat:-22.72625, lng:-47.34231, pixKey:'', negotiable:false },
+            { id:'americana-md-garage', name:"MD Garage - Oficina de Motos", type:"Oficina de Moto", specialty:"Oficina de Moto", city:'Americana - SP', address:"Av. do Compositor, 1260, Americana - SP", phone:"(19) 99493-7433", hours:"Não informado", lat:-22.72188, lng:-47.32097, pixKey:'', negotiable:false },
+            { id:'americana-auto-pecas-brasil', name:"Auto Peças Brasil", type:"Autopeças", specialty:"Autopeças", city:'Americana - SP', address:"Av. Paschoal Ardito, 213, São Manoel, Americana - SP", phone:"(19) 99683-1513", hours:"Seg a Sex 07:30 às 18:00; Sáb 07:30 às 12:00", lat:-22.73105, lng:-47.31752, pixKey:'', negotiable:false },
+            { id:'americana-romaninho', name:"Romaninho Autopeças", type:"Autopeças", specialty:"Autopeças", city:'Americana - SP', address:"Rua Dr. Cândido Cruz, 136, Vila Rehder, Americana - SP", phone:"(19) 98218-0120", hours:"Seg a Sex 08:00 às 18:00", lat:-22.73557, lng:-47.33343, pixKey:'', negotiable:false },
+            { id:'americana-braga-pecas', name:"Braga Peças", type:"Autopeças", specialty:"Autopeças", city:'Americana - SP', address:"Av. de Cillo, 2111, Parque Novo Mundo, Americana - SP", phone:"(19) 3408-4848", hours:"Seg a Sex 08:00 às 17:45; Sáb 08:00 às 12:00", lat:-22.76188, lng:-47.34031, pixKey:'', negotiable:false },
+            { id:'americana-auto-pecas-no-zap', name:"Auto Peças No Zap", type:"Autopeças", specialty:"Autopeças", city:'Americana - SP', address:"Rua Iacanga, 1529, Vila Molon, Americana - SP", phone:"(19) 99393-2952", hours:"Seg a Sex 07:30 às 18:30; Sáb 07:30 às 13:00", lat:-22.75969, lng:-47.35945, pixKey:'', negotiable:false },
+            { id:'americana-centro-ferrari', name:"Centro Automotivo Ferrari", type:"Oficina Mecânica", specialty:"Oficina Mecânica", city:'Americana - SP', address:"Rua Luiz Panaro, 664, Boa Vista, Americana - SP", phone:"(19) 98260-8700", hours:"Seg a Sex 07:30 às 18:00; Sáb 07:30 às 12:00", lat:-22.74274, lng:-47.30253, pixKey:'', negotiable:false },
+            { id:'americana-sp-auto-mecanica', name:"SP Auto Mecânica", type:"Oficina Mecânica", specialty:"Oficina Mecânica", city:'Americana - SP', address:"Rua Marechal Floriano Peixoto, 244, Vila Pavan, Americana - SP", phone:"(19) 99673-8318", hours:"Seg a Sex 07:30 às 18:00", lat:-22.74474, lng:-47.32928, pixKey:'', negotiable:false },
+            { id:'americana-papa-centro', name:"Papa Centro Automotivo", type:"Oficina Mecânica", specialty:"Oficina Mecânica", city:'Americana - SP', address:"Rua Cabo Osvaldo de Moraes, 1031, Americana - SP", phone:"(19) 98238-2558", hours:"Seg a Sex 08:00 às 18:00", lat:-22.75696, lng:-47.32081, pixKey:'', negotiable:false },
+            { id:'americana-travaglia', name:"Centro Automotivo Travaglia", type:"Oficina Mecânica", specialty:"Oficina Mecânica", city:'Americana - SP', address:"Av. Paschoal Ardito, 1828, Americana - SP", phone:"(19) 3468-5011", hours:"Seg a Sex 07:30 às 17:30; Sáb 07:30 às 10:30", lat:-22.72734, lng:-47.30206, pixKey:'', negotiable:false },
+            { id:'americana-ca-autocar', name:"C.A AutoCar", type:"Oficina Mecânica", specialty:"Oficina Mecânica", city:'Americana - SP', address:"Rua Gerônimo Santon, 530, Praia Azul, Americana - SP", phone:"(19) 98333-2864", hours:"Não informado", lat:-22.74329, lng:-47.23704, pixKey:'', negotiable:false },
+            { id:'americana-so-motor', name:"Oficina Mecânica Só Motor Car Service", type:"Oficina Mecânica", specialty:"Oficina Mecânica", city:'Americana - SP', address:"Rua da Solidariedade, 914, Jardim da Paz, Americana - SP", phone:"(19) 98876-1684", hours:"Não informado", lat:-22.70948, lng:-47.36715, pixKey:'', negotiable:false },
+            { id:'americana-borracharia-oliveira', name:"Borracharia Oliveira", type:"Borracharia", specialty:"Borracharia", city:'Americana - SP', address:"Rua das Hortências, 1809 - Cidade Jardim, Americana - SP", phone:"(19) 99515-4623", hours:"Seg a Sex 06:30 às 18:30; Sáb 07:00 às 15:00", lat:-22.76534, lng:-47.34127, pixKey:'', negotiable:false },
+            { id:'americana-jump-tires', name:"Borracharia do Baixinho - Jump Tires", type:"Borracharia", specialty:"Borracharia", city:'Americana - SP', address:"Rua Humberto Menghini, 750 - Remanso Azul, Americana - SP", phone:"(19) 99597-8823", hours:"Seg, Ter e Sex 09:00 às 18:00; Qui 09:00 às 16:00", lat:-22.75004, lng:-47.25048, pixKey:'', negotiable:false },
+            { id:'americana-ratinho-zanaga', name:"Borracharia Ratinho (Zanaga)", type:"Borracharia", specialty:"Borracharia", city:'Americana - SP', address:"Av. Antônio Conselheiro, 682 - Antonio Zanaga, Americana - SP", phone:"(19) 99943-0389", hours:"Seg a Sex 07:00 às 19:30; Sáb e Dom 08:00 às 22:00", lat:-22.70499, lng:-47.29378, pixKey:'', negotiable:false },
+            { id:'americana-ratinho-sao-manoel', name:"Borracharia Ratinho (São Manoel)", type:"Borracharia", specialty:"Borracharia", city:'Americana - SP', address:"Av. Paschoal Ardito, 961 - São Manoel, Americana - SP", phone:"(19) 99943-0389", hours:"Seg a Sex 07:00 às 19:30; Sáb e Dom 08:00 às 22:00", lat:-22.72906, lng:-47.31033, pixKey:'', negotiable:false },
+            { id:'americana-borracharia-marciano', name:"Borracharia Marciano", type:"Borracharia", specialty:"Borracharia", city:'Americana - SP', address:"Av. Campos Sales, 1254 - Jardim Girassol, Americana - SP", phone:"(19) 98141-3626", hours:"Seg a Sex 08:00 às 18:00; Sáb 08:00 às 13:00", lat:-22.74516, lng:-47.3452, pixKey:'', negotiable:false },
+            { id:'americana-borracharia-eduardo', name:"Borracharia do Eduardo", type:"Borracharia", specialty:"Borracharia", city:'Americana - SP', address:"R. Vicente de Carvalho, 895 - Vila Amorim, Americana - SP", phone:"(19) 99279-5173", hours:"Não informado", lat:-22.73836, lng:-47.35582, pixKey:'', negotiable:false },
+            { id:'americana-mb-borracharia', name:"M&B Mecânica & Borracharia", type:"Borracharia", specialty:"Borracharia", city:'Americana - SP', address:"R. Ana Esperança Zazeri, 514 - Jardim Amelia, Americana - SP", phone:"(19) 98265-3084", hours:"Não informado", lat:-22.76004, lng:-47.35929, pixKey:'', negotiable:false },
+            { id:'americana-borracharia-gordao', name:"Borracharia do Gordão", type:"Borracharia", specialty:"Borracharia", city:'Americana - SP', address:"Avenida da Música, 220 - Parque Residencial Jaguari, Americana - SP", phone:"(19) 98117-7037", hours:"Não informado", lat:-22.71761, lng:-47.31996, pixKey:'', negotiable:false },
+            { id:'americana-prego-amigo', name:"Borracharia Prego Amigo", type:"Borracharia", specialty:"Borracharia", city:'Americana - SP', address:"Av. Prefeito Abdo Najar, 692 - Cidade Jardim I, Americana - SP", phone:"(19) 3405-5865", hours:"Não informado", lat:-22.75619, lng:-47.3283, pixKey:'', negotiable:false },
+            { id:'americana-borracharia-jf', name:"Borracharia JF", type:"Borracharia", specialty:"Borracharia", city:'Americana - SP', address:"Rua Graciano Ramos, 51 - Antônio Zanaga, Americana - SP", phone:"(19) 99191-5177", hours:"Não informado", lat:-22.70189, lng:-47.30444, pixKey:'', negotiable:false }
+        ];
+        var selectedShopCity = 'Todas';
+        function getShopCity(shop) {
+            var text = normalizeCategoryText([shop && shop.city, shop && shop.address].filter(Boolean).join(' '));
+            return text.includes('americana') ? 'Americana' : 'Itaquaquecetuba';
+        }
+        function shopMatchesCity(shop) {
+            return selectedShopCity === 'Todas' || getShopCity(shop) === selectedShopCity;
+        }
+        function mergeSeedShops(arr) {
+            var out = (arr || []).slice();
+            var ids = new Set(out.map(function(s){ return String(s.id || ''); }));
+            var keys = new Set(out.map(function(s){ return normalizeText(s.name) + '|' + normalizeDigits(s.phone); }));
+            AMERICANA_SHOPS.forEach(function(s) {
+                var k = normalizeText(s.name) + '|' + normalizeDigits(s.phone);
+                if (!ids.has(s.id) && !keys.has(k)) out.push(Object.assign({}, s));
+            });
+            return out;
+        }
+        function setClientShopCity(city) {
+            selectedShopCity = (city === 'Americana' || city === 'Itaquaquecetuba') ? city : 'Todas';
+            try { localStorage.setItem('resgate_shop_city', selectedShopCity); } catch (e) {}
+            document.querySelectorAll('#client-city-selector .option-btn').forEach(function(b) {
+                b.classList.toggle('active', b.dataset.city === selectedShopCity);
+            });
+            if (selectedShopCity === 'Americana' && mapClient) mapClient.setView([-22.739, -47.331], 12);
+            if (clientShopsListenerOn) renderClientShopsList();
+            if (mechTireShopsListenerOn) renderMechanicTireShopsList();
+        }
+        function restoreSavedShopCity() {
+            try {
+                var saved = localStorage.getItem('resgate_shop_city');
+                if (saved === 'Americana' || saved === 'Itaquaquecetuba' || saved === 'Todas') selectedShopCity = saved;
+            } catch (e) {}
+            document.querySelectorAll('#client-city-selector .option-btn').forEach(function(b) {
+                b.classList.toggle('active', b.dataset.city === selectedShopCity);
+            });
+        }
+
         function shopMatchesClientVehicle(shop) {
             var cats = getShopCategories(shop);
             if (cats.includes('geral') || cats.includes('guincho') || cats.includes('borracharia')) return true;
@@ -1270,6 +1351,7 @@
                 if (saved === 'Carro' || saved === 'Moto') selectedVehicleType = saved;
             } catch (e) {}
             syncVehicleSelectionUI();
+            restoreSavedShopCity();
         }
 
         function escapeHtml(val) {
@@ -1759,7 +1841,7 @@
                 if (!s || !s.lat || !s.lng) return;
                 var isBorracharia = (s.type || '').trim().toLowerCase().includes('borrach');
                 var dist = calculateDistanceKm(baseLat, baseLng, s.lat, s.lng);
-                if (!isBorracharia || dist > mechanicMaxRadiusKm) return;
+                if (!isBorracharia || !shopMatchesCity(s) || (dist > mechanicMaxRadiusKm && selectedShopCity !== 'Americana')) return;
 
                 var openNow = isShopOpenNow(s.hours);
                 var blueDotIcon = L.divIcon({
@@ -1797,6 +1879,7 @@
                         cachedShopsMap[sid] = s;
                     });
                 }
+                mergeSeedShops(Object.keys(cachedShopsMap).map(function(k){ return cachedShopsMap[k]; })).forEach(function(s){ cachedShopsMap[s.id] = s; });
                 renderMechanicTireShopsList();
             });
         }
@@ -1816,7 +1899,7 @@
                 seenKeys.add(sid); seenKeys.add(dedupeKey);
                 var dist = calculateDistanceKm(baseLat, baseLng, s.lat, s.lng);
                 var isBorracharia = (s.type || '').trim().toLowerCase().includes('borrach');
-                if (isBorracharia && dist <= mechanicMaxRadiusKm) {
+                if (isBorracharia && shopMatchesCity(s) && (dist <= mechanicMaxRadiusKm || selectedShopCity === 'Americana')) {
                     s._distanceKm = dist;
                     s._isOpenNow = isShopOpenNow(s.hours);
                     matches.push(s);
@@ -3937,6 +4020,7 @@
                         cachedClientShopsArr.push(s);
                     });
                 }
+                cachedClientShopsArr = mergeSeedShops(cachedClientShopsArr);
                 renderClientShopsList();
             });
         }
@@ -3950,8 +4034,9 @@
             var filteredShopCount = 0;
             cachedClientShopsArr.forEach((s) => {
                 if (!shopMatchesClientVehicle(s)) return;
+                if (!shopMatchesCity(s)) return;
                 var dist = calculateDistanceKm(clientLat, clientLng, s.lat, s.lng);
-                if (dist <= clientMaxRadiusKm) {
+                if (dist <= clientMaxRadiusKm || selectedShopCity === 'Americana') {
                     filteredShopCount++;
                     var copy = Object.assign({}, s);
                     copy._distanceKm = dist;
@@ -4028,7 +4113,7 @@
                             <b><i class="fa-solid ${isMech ? 'fa-wrench' : 'fa-store'}" style="color:${pinColor};"></i> ${escapeHtml(p.name || '')} ${badgeTag}</b>
                             <span style="font-size:11px; color:${pinColor}; font-weight:bold;">${p._distanceKm} km <i class="fa-solid fa-chevron-right"></i></span>
                         </div>
-                        <div style="margin-top:4px; color:#333;">📍 ${escapeHtml(p.address || 'Região')} | 📞 ${escapeHtml(p.nightPhone || p.phone || '--')}</div>
+                        <div style="margin-top:4px; color:#333;">📍 ${escapeHtml(p.city || getShopCity(p) + ' - SP')} • ${escapeHtml(p.address || 'Região')} | 📞 ${escapeHtml(p.nightPhone || p.phone || '--')}</div>
                     </div>`;
                 });
                 var emptyCategoryMsg = (selectedVehicleType === 'Moto')
